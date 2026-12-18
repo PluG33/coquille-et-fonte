@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coquille et fonte</title>
+<meta name="claude:search" content="Jeu de gestion rétro façon Amiga : on dirige une petite entreprise d'œufs durs prêts à consommer, vendus dans des frigos installés en salles de sport. On règle le prix, la production, les poulaillers, la chambre froide, les tournées et les commandes, sur une carte de France puis ville par ville. Des culturistes en pixel art passent d'agrès en agrès puis se servent dans le frigo. Tycoon, simulation d'entreprise, jeu de management.">
+<style>
+:root{color-scheme:dark;--wb:#0055aa;--deep:#00306a;--ink:#fff;--org:#ff8800;--gry:#aab4c0;--blk:#000;--egg:#fff6dc;--yolk:#ffc93c;--red:#ff5a4a;--ok:#9be36b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wb);color:var(--ink);font:16px/1.45 "Lucida Console",Consolas,"DejaVu Sans Mono",monospace;overflow-x:clip}
+button,input,select{font:inherit}
+#top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:6px max(16px,env(safe-area-inset-left,0px));background:#fff;color:var(--wb);border-bottom:3px solid #000}
+#brand{font-weight:bold;font-size:20px;letter-spacing:0}
+#brand i{color:var(--org);font-style:normal}
+#date{font-weight:bold}
+#speed{display:flex;gap:4px}
+#speed button{min-width:44px;min-height:40px;border:2px solid #000;background:#fff;color:var(--wb);font-weight:bold;cursor:pointer;box-shadow:inset -2px -2px 0 var(--gry)}
+#speed button[aria-pressed=true]{background:var(--org);color:#000}
+#kpi{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
+#kpi b{color:#000}
+#kpi .neg{color:#c0201a}
+#app{display:grid;gap:12px;padding:12px 16px 16px}
+#stage{display:flex;flex-direction:column;gap:6px}
+#crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#crumbs button{border:2px solid #fff;background:var(--deep);color:#fff;min-height:40px;padding:0 12px;cursor:pointer}
+#crumbs button[aria-current=true]{background:var(--org);color:#000;border-color:#000}
+#crumbs span{color:var(--egg);font-size:14px}
+#cv{display:block;width:100%;height:auto;aspect-ratio:16/10;image-rendering:pixelated;background:#001a3d;border:3px solid #fff;outline:2px solid #000;touch-action:manipulation;cursor:pointer}
+#side{display:flex;flex-direction:column;border:3px solid #fff;outline:2px solid #000;background:var(--deep)}
+#tabs{display:flex;flex-wrap:wrap;gap:0;background:#000;border-bottom:3px solid #000}
+#tabs button{flex:1 1 auto;border:0;margin:0 2px 2px 0;background:#fff;color:var(--wb);min-height:44px;padding:0 10px;cursor:pointer;font-weight:bold}
+#tabs button[aria-selected=true]{background:var(--org);color:#000}
+#tabs button sup{background:#c0201a;color:#fff;padding:0 5px;margin-left:4px;font-size:13px}
+#panel{padding:12px 14px 18px}
+#panel h2{margin:0 0 8px;font-size:20px;line-height:1.15;color:var(--egg)}
+#panel h3{margin:16px 0 6px;font-size:16px;background:#fff;color:var(--wb);padding:2px 8px}
+#panel p{margin:6px 0}
+.mut{color:#c9d8ec;font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fig{border:2px solid #fff;padding:6px 8px;background:var(--wb)}
+.fig span{display:block;font-size:13px;color:#c9d8ec}
+.fig b{font-size:21px;line-height:1.2}
+.pos{color:var(--ok)}.neg{color:var(--red)}.acc{color:var(--org)}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.btn{border:2px solid #000;background:#fff;color:var(--wb);min-height:44px;padding:4px 12px;cursor:pointer;font-weight:bold;box-shadow:inset -2px -2px 0 var(--gry)}
+.btn:hover{background:var(--egg)}
+.btn.go{background:var(--org);color:#000}
+.btn.sm{min-height:36px;padding:2px 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--org);color:#000}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--org);min-height:32px}
+select{min-height:44px;font-size:16px;background:#fff;color:var(--wb);border:2px solid #000}
+label{cursor:pointer}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days .btn{min-width:44px;padding:0}
+.bar{height:12px;background:#001a3d;border:1px solid #fff;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:var(--org)}
+.bar i.r{background:var(--red)}.bar i.g{background:var(--ok)}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{border:2px solid #fff;padding:8px;background:var(--wb)}
+.item b{color:var(--egg)}
+.card{border:2px solid var(--org);padding:8px;margin:8px 0;background:#00244f}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:2px solid #fff;margin:8px 0 2px;position:relative}
+.chart div{flex:1;min-width:6px;background:var(--ok)}
+.chart div.n{background:var(--red)}
+.chart .zero{position:absolute;left:0;right:0;border-top:1px dashed #fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #4d79b3;padding:4px 6px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.ach{list-style:none;padding:0;margin:0}
+.ach li{padding:2px 0}
+.ach li.ok{color:var(--ok)}
+.log{list-style:none;padding:0;margin:0;font-size:14px}
+.log li{padding:3px 0;border-bottom:1px dotted #4d79b3}
+.log time{color:var(--yolk);margin-right:6px}
+textarea{width:100%;min-height:90px;font:13px/1.3 monospace;background:#001a3d;color:#fff;border:2px solid #fff}
+#modal{position:fixed;inset:0;background:rgba(0,10,30,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#modal[hidden]{display:none}
+#mbox{max-width:560px;width:100%;max-height:90vh;overflow:auto;background:var(--wb);border:3px solid #fff;outline:3px solid #000;padding:0 16px 16px}
+#mbox h2{margin:0 -16px 12px;padding:8px 16px;background:#fff;color:var(--wb);font-size:22px;line-height:1.15}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:9;width:min(92vw,520px);pointer-events:none}
+#toast div{background:#fff;color:#000;border:3px solid #000;padding:8px 12px;font-size:14px;box-shadow:4px 4px 0 #000}
+#toast div.w{background:var(--yolk)}
+@media(min-width:900px){
+ body{display:flex;flex-direction:column}
+ #app{flex:1;min-height:0;grid-template-columns:minmax(0,1.6fr) minmax(340px,470px)}
+ #stage{min-height:0}
+ #cv{flex:1;min-height:0;aspect-ratio:auto;object-fit:contain}
+ #side{min-height:0}
+ #panel{flex:1;overflow:auto}
+}
+.sh{display:none}
+@media(max-width:600px){
+ #top{gap:2px 10px;padding:4px 10px}
+ #brand{font-size:16px}
+ #date{font-size:14px}
+ #kpi{margin-left:0;gap:2px 12px;font-size:14px}
+ .lg{display:none}.sh{display:inline}
+ #app{padding:8px 8px 12px;gap:8px}
+ #panel{padding:10px 10px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header id="top">
+ <div id="brand">Coquille <i>&amp;</i> Fonte</div>
+ <div id="date">…</div>
+ <div id="speed" role="group" aria-label="Vitesse du temps">
+  <button data-sp="0" aria-label="Pause">II</button>
+  <button data-sp="1" aria-label="Vitesse normale">&gt;</button>
+  <button data-sp="2" aria-label="Vitesse rapide">&gt;&gt;</button>
+  <button data-sp="3" aria-label="Vitesse très rapide">&gt;&gt;&gt;</button>
+  <button data-sp="4" aria-label="Vitesse maximale">&gt;&gt;&gt;&gt;</button>
+ </div>
+ <div id="kpi">
+  <span><span class="lg">Trésorerie</span><span class="sh">Tréso</span> <b id="kCash">…</b></span>
+  <span>Ce mois <b id="kRes">…</b></span>
+  <span><span class="lg">Réputation</span><span class="sh">Répu.</span> <b id="kRep">…</b></span>
+ </div>
+</header>
+<main id="app">
+ <section id="stage" aria-label="Vue du jeu">
+  <nav id="crumbs" aria-label="Navigation de la carte"></nav>
+  <canvas id="cv" width="640" height="400" aria-label="Carte et scènes du jeu"></canvas>
+ </section>
+ <section id="side" aria-label="Gestion de l'entreprise">
+  <nav id="tabs" role="tablist">
+   <button role="tab" data-tab="bureau">Bureau</button>
+   <button role="tab" data-tab="ventes">Ventes</button>
+   <button role="tab" data-tab="prod">Production</button>
+   <button role="tab" data-tab="appro">Poulaillers</button>
+   <button role="tab" data-tab="logi">Logistique</button>
+   <button role="tab" data-tab="cmd">Commandes</button>
+   <button role="tab" data-tab="fin">Finances</button>
+   <button role="tab" data-tab="dem">Démarches</button>
+   <button role="tab" data-tab="partie">Partie</button>
+  </nav>
+  <div id="panel" role="tabpanel"></div>
+ </section>
+</main>
+<div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" aria-live="polite"></div>
+<pre id="autotest" hidden></pre>
+<script>
+{
+'use strict';
+// ===== Paramètres. [E] = étude de rentabilité d'octobre 2026 (valeur médiane), [J] = hypothèse du jeu =====
+const P = {
+  price: 2.5, comm: 15, card: 0.03,                       // [E] prix du pot, commission salle, frais de carte
+  frRent: 175, frBuy: 5000, frPlat: 30, frInst: 300,      // [E] frigo connecté loué / acheté ; [J] installation
+  frCap: 60, placeCap: 20, placeComm: 7,                  // [J] capacités ; [E] place louée ≈ 22 % de commission
+  eggsPot: 2, casse: 0.05, pot: 0.25, etiq: 0.05, conso: 0.03,  // [E]
+  cadMan: 50, cadEcal: 120, cadNeg: 90, ecalPrix: 6000,   // [E] pots/heure, écaleuse
+  labH: 30, sess: 1, adminH: 4,                           // [E] cuisine partagée €/h ; [J] heures fixes
+  negEgg: 0.50, negLife: 35, shellLife: 28,               // [E] œuf dur écalé industriel ; [J] œuf coquille 28 j
+  dlc: 4, dlcCT: 9, ctPrix: 5500,                         // [E] DLC < 5 j sans challenge-test ; [J] 9 j avec
+  cotis: 0.123, cfp: 0.003, cma: 0.0022,                  // [E] micro-entreprise
+  fr1: 85000, fr2: 93500, tva: 0.10, microCap: 203100,    // [E] franchise de TVA, taux distributeur, plafond micro
+  fixe: 400, km: 0.60, kmVan: 0.30, vit: 25, stopH: 0.25, // [E] 4 790 €/an de frais fixes ; [J] logistique
+  heure: 15, hubPrix: 3000, hubMois: 250, transport: 0.10, // [J] heure payée, antenne, pot envoyé par transporteur frigorifique
+  agrPrix: 50000, agrDelai: 180, agrLoyer: 800,           // [E] agrément CE
+  smic: 1477.93,                                          // [E] Smic net mensuel au 01/06/2026
+  poulPrix: 15000, poules: 250, poulette: 7, aliment: 0.05, soinH: 0.5, // [J] poulailler mobile
+  vanLoc: 450, vanPrix: 19000, coffre: 150, armoire: 1200, chambre: 150, // [J]
+  decouvert: -3000, agios: 0.15, pret: 0.05, honneur: 6000,             // [J] banque ; [E] prêt d'honneur ≤ 6 000 €
+  sasu: 2500, sasuCompta: 170, cfe: 500                   // [E]
+};
+const SEAS = [1.30, 1.15, 1.05, 1.0, 1.05, 0.95, 0.70, 0.60, 1.20, 1.05, 1.0, 0.85];
+const DOW = [1.2, 1.15, 1.15, 1.1, 1.0, 0.75, 0.65];
+const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const TYPES = {
+  indep: {nom: 'Salle indépendante', m: [400, 1300], v: 1.5, r: 0.019, acc: 0.5, place: true, w: 40},
+  chaine: {nom: 'Club de chaîne', m: [1500, 3200], v: 1.3, r: 0.015, acc: 0.3, place: false, w: 20, delai: 14},
+  cross: {nom: 'Box de cross-training', m: [120, 350], v: 2.5, r: 0.034, acc: 0.6, place: true, w: 15},
+  grimpe: {nom: "Salle d'escalade", m: [1500, 3000], v: 1.0, r: 0.012, acc: 0.45, place: true, w: 10},
+  low: {nom: 'Low-cost à distributeurs', m: [2600, 3200], v: 1.3, r: 0, acc: 0, place: false, w: 15},
+  ent: {nom: 'Entreprise (frigo santé)', m: [150, 500], v: 0, r: 0.02, acc: 1, place: false, w: 0}
+};
+const PREF = {
+  indep: ['Fonte Club', 'Iron Gym', 'Muscle Factory', 'Force et Forme', "L'Atelier Muscu", 'Power House', 'Studio Forme', 'Gym du Coin'],
+  chaine: ['Body Factory', 'Pulse Fit', 'Oxygène Club', "Gym'Up", 'Élan Fitness'],
+  cross: ['CrossBox', 'Box Hardcore', 'WOD Factory', 'Cross Arena', 'La Box'],
+  grimpe: ['Bloc Ouvert', 'Prise de Tête', 'Vertical Bloc', 'Le Pan', 'Bloc Party'],
+  low: ['FitXpress']
+};
+const CITIES = [
+  {id: 'bdx', nom: 'Bordeaux', lat: 44.84, lon: -0.58, n: 14, lx: -70, ly: 4, q: ['Chartrons', 'Bastide', 'Mérignac', 'Pessac', 'Talence', 'Bègles', 'Lormont', 'Le Bouscat', 'Bruges', 'Gradignan', 'Cenon', 'Caudéran', 'Bacalan', 'Villenave']},
+  {id: 'par', nom: 'Paris', lat: 48.86, lon: 2.35, n: 20, lx: 10, ly: -6, q: ['Bastille', 'Montmartre', 'Batignolles', 'Belleville', 'Montparnasse', 'Marais', 'Nation', 'Bercy', 'Boulogne', 'La Défense', 'Saint-Denis', 'Vincennes', 'Issy', 'Levallois', 'Pantin', 'Italie', 'Ternes', 'Opéra', 'République', 'Clichy']},
+  {id: 'lyo', nom: 'Lyon', lat: 45.76, lon: 4.84, n: 14, lx: -40, ly: 4, q: ['Part-Dieu', 'Croix-Rousse', 'Confluence', 'Villeurbanne', 'Vaise', 'Gerland', 'Monplaisir', 'Brotteaux', 'Bron', 'Vénissieux', 'Écully', 'Caluire', 'Guillotière', 'Perrache']},
+  {id: 'mar', nom: 'Marseille', lat: 43.30, lon: 5.37, n: 14, lx: 8, ly: 18, q: ['Vieux-Port', 'Castellane', 'La Joliette', 'Prado', 'Saint-Barnabé', 'La Valentine', 'Mazargues', 'Endoume', 'Belsunce', 'Saint-Loup', 'Les Chartreux', 'Bonneveine', 'Saint-Just', 'Estaque']},
+  {id: 'tls', nom: 'Toulouse', lat: 43.60, lon: 1.44, n: 12, lx: -60, ly: 18, q: ['Capitole', 'Saint-Cyprien', 'Compans', 'Blagnac', 'Rangueil', 'Purpan', 'Balma', 'Colomiers', 'Minimes', 'Saint-Agne', 'Borderouge', 'Empalot']},
+  {id: 'nts', nom: 'Nantes', lat: 47.22, lon: -1.55, n: 10, lx: -66, ly: 4, q: ['Île de Nantes', 'Rezé', 'Saint-Herblain', 'Chantenay', 'Doulon', 'Erdre', 'Orvault', 'Bouffay', 'Malakoff', 'Procé']},
+  {id: 'lil', nom: 'Lille', lat: 50.63, lon: 3.06, n: 10, lx: 10, ly: 4, q: ['Vieux-Lille', 'Wazemmes', 'Euralille', 'Roubaix', "Villeneuve-d'Ascq", 'Lambersart', 'Marcq', 'Fives', 'Moulins', 'Tourcoing']},
+  {id: 'str', nom: 'Strasbourg', lat: 48.58, lon: 7.75, n: 8, lx: -96, ly: 14, q: ['Krutenau', 'Neudorf', 'Robertsau', 'Esplanade', 'Schiltigheim', 'Illkirch', 'Cronenbourg', 'Hautepierre']},
+  {id: 'mtp', nom: 'Montpellier', lat: 43.61, lon: 3.88, n: 10, lx: -54, ly: 18, q: ['Antigone', 'Port Marianne', 'Comédie', 'Castelnau', 'Lattes', 'Odysseum', 'Beaux-Arts', 'Celleneuve', 'Mosson', 'Boutonnet']},
+  {id: 'nic', nom: 'Nice', lat: 43.70, lon: 7.27, n: 8, lx: 8, ly: -2, q: ['Vieux-Nice', 'Libération', 'Cimiez', 'Arénas', 'Riquier', 'Saint-Roch', 'Magnan', 'Fabron']},
+  {id: 'ren', nom: 'Rennes', lat: 48.11, lon: -1.68, n: 8, lx: -56, ly: 4, q: ['Thabor', 'Sainte-Anne', 'Villejean', 'Cesson', 'Bréquigny', 'Saint-Grégoire', 'Beaulieu', 'Cleunay']},
+  {id: 'gre', nom: 'Grenoble', lat: 45.19, lon: 5.72, n: 8, lx: 10, ly: 12, q: ['Championnet', 'Europole', 'Échirolles', "Saint-Martin-d'Hères", 'Meylan', 'Seyssinet', 'Île Verte', 'Fontaine']}
+];
+const FARMS = [
+  {id: 'f1', nom: 'GAEC du Médoc', lab: 'plein air', prix: 0.30, min: 120, lat: 45.25, lon: -0.85},
+  {id: 'f2', nom: 'Œufs des Landes', lab: 'plein air', prix: 0.27, min: 360, lat: 43.95, lon: -0.55},
+  {id: 'f3', nom: 'Ferme bio du Gers', lab: 'bio', prix: 0.42, min: 120, lat: 43.65, lon: 0.55},
+  {id: 'f4', nom: "Coopérative de l'Ouest", lab: 'au sol', prix: 0.19, min: 1800, lat: 48.55, lon: -2.95},
+  {id: 'f5', nom: 'Fermiers de la Sarthe', lab: 'Label Rouge', prix: 0.38, min: 240, lat: 47.95, lon: 0.20},
+  {id: 'f6', nom: 'Élevage de Bresse', lab: 'plein air', prix: 0.29, min: 240, lat: 46.30, lon: 5.20},
+  {id: 'f7', nom: 'Œufs de Picardie', lab: 'au sol', prix: 0.20, min: 1200, lat: 49.85, lon: 2.30},
+  {id: 'f8', nom: 'Ferme de la Drôme', lab: 'bio', prix: 0.41, min: 120, lat: 44.70, lon: 5.00},
+  {id: 'f9', nom: 'Mas de Provence', lab: 'plein air', prix: 0.31, min: 240, lat: 43.75, lon: 5.05},
+  {id: 'f10', nom: "Ferme d'Alsace", lab: 'plein air', prix: 0.30, min: 240, lat: 48.30, lon: 7.35}
+];
+const LABF = {'au sol': 0.95, 'plein air': 1.0, 'Label Rouge': 1.08, 'bio': 1.12, 'négoce': 0.97};
+const VEH = {
+  glaciere: {nom: 'Voiture et glacière électrique', cap: 60, km: 0.60, prix: 0, mois: 0, froid: true},
+  coffre: {nom: 'Voiture et trois glacières', cap: 180, km: 0.60, prix: 150, mois: 0, froid: true},
+  vanLoc: {nom: 'Camionnette frigorifique louée', cap: 1200, km: 0.30, prix: 0, mois: 450, froid: false},
+  vanAch: {nom: 'Camionnette frigorifique achetée', cap: 1200, km: 0.30, prix: 19000, mois: 0, froid: false}
+};
+const STOCKS = {
+  etagere: {nom: 'Étagère dans la chambre froide partagée', cap: 1500, prix: 0, mois: 0},
+  armoire: {nom: 'Armoire froide à vous', cap: 4000, prix: 1200, mois: 0},
+  chambre: {nom: 'Chambre froide louée', cap: 15000, prix: 0, mois: 150}
+};
+const TRAITS = {
+  gros: {nom: 'gros mangeur', txt: '+25 % de ventes dans sa salle'},
+  radin: {nom: 'radin', txt: 'très sensible au prix'},
+  point: {nom: 'pointilleux', txt: 'déteste les pots en fin de DLC'},
+  influ: {nom: 'influenceur', txt: 'fait monter votre réputation quand il est content'},
+  raleur: {nom: 'râleur', txt: 'une rupture de stock le fâche deux fois plus'},
+  fidele: {nom: 'fidèle', txt: 'sa satisfaction remonte vite'}
+};
+const MASC = ['Gros Bébert', 'Momo la Fonte', 'Tony Biscotos', 'Sergio Pecs', 'Big Dédé', 'Kevin Whey', 'Jojo Squat', 'Steeve Deltoïde', 'Rachid Trapèze', 'Marco Mollets', 'Nadia Kettlebell', 'Sandra Soulevé', 'Lulu Gainage', 'Fred le Bloc', 'Gégé Dorsaux', 'Bruno Biceps', 'Malik Mégaforce', 'Josy Haltère', 'Titi Tractions', 'Yvon Crunch', 'Paulo Pompes', 'Lola Deadlift', 'René Rowing', 'Samia Sprint', 'Max Molosse', 'Didier Dips', 'Patou Protéine', 'Inès Isométrie', 'Hugo Hulk', 'Carlos Cuisses', 'Nono Nutrition', 'Vava Volume', 'Bob Bodybuild', 'Zoé Zercher', 'Freddy Fessiers', 'Ali Abdos', 'Mimi Muscu', 'Jean-Mi Jambes', 'Tatiana Traction', 'Gus Gainer'];
+const ENTS = ['Aérotech Sud', 'Banque du Port', 'Logistique Atlantique', 'Studio de jeux Pixelune', "Centre d'appels Allo+", 'Clinique des Pins', 'Laboratoire Biovia', 'Assurances Horizon', 'Imprimerie Moderne', 'Data Center Nord', 'Constructions Bati+', 'Agence Web Comète'];
+const EVNOMS = ['Trail des Vignes', 'Salon du fitness', 'Championnat de force athlétique', 'Tournoi de rugby à 7', 'Semi-marathon', 'Stage de cross-training', 'Gala de boxe', 'Fête du sport', 'Compétition de culturisme', 'Course des entreprises'];
+const DEM = [
+  {k: 'micro', nom: 'Créer la micro-entreprise', prix: 0, ob: true, txt: 'Immatriculation gratuite au registre national des entreprises.'},
+  {k: 'decl', nom: "Déclarer l'activité à la DDPP", prix: 0, ob: true, req: ['micro'], txt: 'Cerfa 13984 : vous vendez vous-même depuis vos frigos, donc pas besoin d’agrément sanitaire.'},
+  {k: 'hyg', nom: 'Formation hygiène alimentaire', prix: 400, ob: true, txt: 'Obligatoire avant de produire.'},
+  {k: 'pms', nom: 'Plan de maîtrise sanitaire', prix: 750, ob: true, txt: 'HACCP, traçabilité, nettoyage. Sans lui, un contrôle coûte 1 500 €.'},
+  {k: 'ther', nom: 'Thermomètres et enregistreurs', prix: 500, txt: 'Divise par deux les pertes de chaîne du froid.'},
+  {k: 'duree', nom: 'Étude de durée de vie', prix: 1000, txt: 'Justifie votre DLC de 4 jours. Sans elle, un contrôle est sanctionné.'},
+  {k: 'ct', nom: 'Challenge-test Listeria', prix: P.ctPrix, req: ['duree'], txt: 'Valide une DLC de 9 jours : beaucoup moins d’invendus.'},
+  {k: 'inpi', nom: 'Déposer la marque (INPI)', prix: 280, txt: '+5 de réputation.'},
+  {k: 'visu', nom: 'Identité visuelle', prix: 500, txt: 'Étiquettes et affiches soignées : +5 % de ventes.'},
+  {k: 'avocat', nom: "Convention d'emplacement (avocat)", prix: 500, txt: '+8 points de chance quand vous démarchez une salle.'},
+  {k: 'agr', nom: 'Agrément sanitaire CE (labo du siège)', prix: P.agrPrix, req: ['pms', 'duree'], txt: 'Labo aux normes : 6 mois d’instruction, loyer 800 €/mois, plus de cuisine louée à l’heure, accès aux cantines et aux grossistes, et le siège peut fabriquer les pots des antennes.'},
+  {k: 'sasu', nom: 'Passer en société (SASU)', prix: P.sasu, req: ['micro'], txt: 'Impôt sur le bénéfice au lieu des cotisations sur le chiffre d’affaires ; comptable 170 €/mois.'}
+];
+const COSTS = [['eggs', 'Œufs'], ['pack', 'Pots et étiquettes'], ['lab', 'Cuisine et labo'], ['staff', 'Heures payées'], ['km', 'Kilomètres'], ['veh', 'Véhicules'], ['fridge', 'Frigos'], ['comm', 'Commissions des salles'], ['card', 'Frais de carte'], ['fixe', 'Assurance, compta, banque'], ['hubs', 'Antennes et stockage'], ['feed', 'Aliment des poules'], ['cotis', 'Cotisations et impôts'], ['fin', 'Intérêts et agios'], ['amende', 'Amendes']];
+
+// ===== Outils =====
+let S = null;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sum = a => a.reduce((t, l) => t + l.q, 0);
+function rnd() {
+  S.rng = (S.rng + 0x6D2B79F5) >>> 0;
+  let t = S.rng;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function gen(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pick = (a, r) => a[Math.floor((r ? r() : rnd()) * a.length)];
+function gauss() { const u = Math.max(1e-9, rnd()), v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const NF0 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0});
+const NF1 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1});
+const NF2 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const eur = x => NF0.format(Math.round(x)) + ' €';
+const eur2 = x => NF2.format(x) + ' €';
+const n0 = x => NF0.format(Math.round(x));
+const n1 = x => NF1.format(x);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const dateOf = d => new Date(2027, 0, 4 + d);
+const monthOf = d => dateOf(d).getMonth();
+const dowOf = d => (dateOf(d).getDay() + 6) % 7;
+const fmtD = d => dateOf(d).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+const fmtDL = d => dateOf(d).toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+const fmtM = d => dateOf(d).toLocaleDateString('fr-FR', {month: 'short', year: 'numeric'});
+const cityOf = id => CITIES.find(c => c.id === id);
+const farmOf = id => FARMS.find(f => f.id === id);
+const siteOf = id => S.sites.find(s => s.id === id);
+const hubOf = cid => S.hubs.find(h => h.city === cid);
+const isMain = h => h === S.hubs[0];
+const dlc = () => S.done.ct ? P.dlcCT : P.dlc;
+const actives = cid => S.sites.filter(s => s.st === 'actif' && (!cid || s.city === cid));
+function kmBetween(a, b) {
+  const R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lon - a.lon) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function emptyM() { const m = {ca: 0, tva: 0, invest: 0, sold: 0, lost: 0, exp: 0}; for (const [k] of COSTS) m[k] = 0; return m; }
+function randLook(r) {
+  r = r || Math.random;
+  return {
+    skin: pick(['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#a0673a'], r),
+    hair: pick(['afro', 'crete', 'chauve', 'queue', 'court', 'court', 'meche'], r),
+    hc: pick(['#1b1008', '#3b2314', '#7a4a1e', '#c9a227', '#2a2a2a', '#9b2d20'], r),
+    top: pick(['nu', 'deb', 'deb', 'tee'], r),
+    tc: pick(['#d62828', '#1d4ed8', '#111111', '#ffffff', '#f77f00', '#6a994e', '#7b2cbf'], r),
+    sh: pick(['#111111', '#1d4ed8', '#d62828', '#444444', '#0f766e'], r),
+    band: r() < 0.4 ? pick(['#ff8800', '#ffffff', '#d62828', '#ffc93c'], r) : null,
+    mous: r() < 0.35,
+    belt: false
+  };
+}
+function mkHub(city) {
+  return {city, model: 'A', days: [1, 0, 1, 0, 1, 0, 0], auto: true, qty: 60, ecal: false, veh: 'glaciere', own: {}, dd: [1, 0, 1, 0, 1, 0, 0], pol: 'juste', sto: 'etagere', shell: [], neg: [], pots: [], hens: [], negQ: 0, last: null, kmM: 0, note: ''};
+}
+function genSites(s, c, g) {
+  const tw = Object.entries(TYPES).filter(([, t]) => t.w > 0);
+  const tot = tw.reduce((a, [, t]) => a + t.w, 0);
+  const used = new Set();
+  for (let i = 0; i < c.n; i++) {
+    let type;
+    if (c.id === 'bdx' && i === 0) type = 'indep';
+    else { let x = g() * tot; for (const [k, t] of tw) { x -= t.w; if (x <= 0) { type = k; break; } } type = type || 'indep'; }
+    let x = 0, y = 0;
+    for (let k = 0; k < 60; k++) {
+      const a = g() * Math.PI * 2, rr = 3 + g() * 8.5;
+      x = Math.cos(a) * rr * 1.25; y = Math.sin(a) * rr * 0.95;
+      if (s.sites.every(o => o.city !== c.id || Math.hypot(o.x - x, o.y - y) > 2.6)) break;
+    }
+    const quart = c.q[i % c.q.length];
+    const T = TYPES[type];
+    const look = randLook(g);
+    let nm; do { nm = pick(MASC, g); } while (used.has(nm) && used.size < MASC.length); used.add(nm);
+    if (g() < 0.5) look.mous = true;
+    const trait = pick(Object.keys(TRAITS), g);
+    s.sites.push({
+      id: s.nid++, city: c.id, nom: pick(PREF[type], g) + ' ' + quart, type, quart,
+      mem: Math.round((T.m[0] + g() * (T.m[1] - T.m[0])) / 10) * 10, x, y,
+      mas: {nom: nm, trait, look}, st: type === 'low' ? 'ferme' : 'libre', fr: null, cap: 0, comm: 0,
+      stock: [], sat: 60, when: 0, p: 0, offer: null, h7: [], soldM: 0, lostM: 0, expM: 0, netM: 0,
+      prev: null, boost: 0, boostF: 1, low: 0, sub: 0, subv: 0, tS: 0, tN: 0, hab: 0.85
+    });
+  }
+}
+function newGame(quick, seed) {
+  seed = (seed == null ? Math.floor(Math.random() * 1e9) : seed) >>> 0;
+  const g = gen(seed);
+  const s = {
+    v: 1, seed, rng: seed, day: 0, speed: 1, cash: 8000, rep: 40, price: P.price, comm: P.comm,
+    hPat: 40, renfort: true, patUsed: 0, statut: 'micro', done: {}, agrAt: null,
+    idx: 1, feedIdx: 1, packIdx: 1, hubs: [mkHub('bdx')], contracts: [], sites: [], orders: [], recv: [],
+    loans: [], honneur: false, frigos: 0, m: emptyM(), hist: [], yCA: 0, pyCA: 0, tvaOn: false, capY: 0, yRes: 0,
+    log: [], ach: {}, st: {sold: 0, lost: 0, exp: 0}, ev: {}, neg: 0, over: false, nid: 1, oid: 1,
+    view: 'gym', city: 'bdx', sel: null, intro: true, sound: false, quick: !!quick
+  };
+  CITIES.forEach(c => genSites(s, c, g));
+  const first = s.sites[0];
+  first.mas.nom = 'Gros Bébert'; first.mas.trait = 'gros'; first.mem = 1040;
+  Object.assign(first.mas.look, {hair: 'afro', hc: '#1b1008', mous: true, top: 'nu', sh: '#d62828', skin: '#e0ac69', belt: true, band: null});
+  s.sel = {k: 'site', id: first.id};
+  if (quick) {
+    s.done = {micro: true, decl: true, hyg: true, pms: true, ther: true, duree: true};
+    s.cash = 8000 - 2650 - P.frInst;
+    s.contracts.push({farm: 'f1', hub: 'bdx', q: 240});
+    Object.assign(first, {st: 'actif', fr: 'loc', cap: P.frCap, comm: P.comm, stock: [{q: 24, a: 1}], sat: 66, hab: 1});
+    const h = s.hubs[0];
+    h.shell.push({q: 230, a: 2}); h.pots.push({q: 20, a: 1});
+    s.log.push({d: 0, t: 'Préparation faite en décembre : micro-entreprise, déclaration (Cerfa 13984), formation hygiène, PMS, thermomètres, étude de durée de vie (2 650 €). Premier frigo installé chez Fonte Club Chartrons.'});
+  } else {
+    s.log.push({d: 0, t: 'Tout est à faire : commencez par les Démarches.'});
+  }
+  return s;
+}
+// ===== Simulation =====
+const Q = {toasts: [], news: [], dirty: true};
+function log(t, warn) { t = t.replace(/\.\.(?=\s|$)/g, '.'); S.log.push({d: S.day, t});if (S.log.length > 200) S.log.shift(); Q.toasts.push({t, w: !!warn}); Q.dirty = true; }
+function news(title, t) { S.log.push({d: S.day, t: title + ' : ' + t}); Q.news.push({title, t}); Q.dirty = true; }
+// CUR = antenne à laquelle on impute les charges en cours (compte de résultat par ville)
+let CUR = null;
+function inHub(h, f) { const p = CUR; CUR = h || null; try { return f(); } finally { CUR = p; } }
+function hubCA(h, x) { if (h) { h.m = h.m || emptyM(); h.m.ca += x; } }
+function pay(cat, x) { if (!(x > 0)) return; S.cash -= x; S.m[cat] += x; if (CUR) { CUR.m = CUR.m || emptyM(); CUR.m[cat] += x; } }
+function earn(x) { if (x > 0) S.cash += x; }
+function invest(x) { S.cash -= x; S.m.invest += x; }
+function labelF(cid) {
+  const h = hubOf(cid); if (!h) return 1;
+  if (h.model === 'B') return LABF['négoce'];
+  if (h.model === 'C' && !isMain(h)) return labelF(S.hubs[0].city);
+  let w = 0, t = 0;
+  for (const c of S.contracts) if (c.hub === cid && c.q > 0) { w += c.q; t += c.q * LABF[farmOf(c.farm).lab]; }
+  const hens = h.hens.reduce((a, x) => a + x.n, 0) * 6;
+  w += hens; t += hens * LABF['plein air'];
+  return w ? t / w : 1;
+}
+function passages(s, dow, mo) {
+  const T = TYPES[s.type];
+  if (s.type === 'ent') return dow == null ? s.mem * 0.7 * 5 / 7 : (dow < 5 ? s.mem * 0.7 : 0);
+  return s.mem * T.v / 7 * (dow == null ? 1 : DOW[dow]) * SEAS[mo];
+}
+function rate(s) {
+  const T = TYPES[s.type]; if (!T.r) return 0;
+  const tr = s.mas.trait;
+  const pr = s.type === 'ent' ? Math.max(0.5, S.price - s.subv) : S.price;
+  let r = T.r * Math.pow(P.price / pr, tr === 'radin' ? 2.0 : 1.3);
+  r *= 0.6 + 0.8 * S.rep / 100;
+  r *= s.hab || 1;
+  if (tr === 'gros') r *= 1.25;
+  r *= labelF(s.city);
+  if (S.done.visu) r *= 1.05;
+  if (s.boost > S.day) r *= s.boostF;
+  const cc = S.ev.conc; if (cc && cc.city === s.city && cc.until > S.day) r *= S.rep > 70 ? 0.9 : 0.8;
+  if (S.ev.promo > S.day) r *= 0.9;
+  if (S.ev.canic > S.day) r *= 0.9;
+  if (s.fr === 'place') r *= 0.85;
+  return r;
+}
+const expDaily = s => passages(s, null, monthOf(S.day)) * rate(s);
+const validStock = s => s.stock.reduce((t, l) => t + (l.a <= dlc() ? l.q : 0), 0);
+function nextOn(arr, dow) { for (let k = 1; k <= 7; k++) if (arr[(dow + k) % 7]) return k; return 7; }
+function hoursLeft(h) { return isMain(h) && !S.renfort ? Math.max(0, S.hPat - S.patUsed) : Infinity; }
+function useHours(h, hub) {
+  if (isMain(hub)) {
+    const own = Math.min(Math.max(0, S.hPat - S.patUsed), h);
+    const rest = h - own;
+    if (rest > 1e-9 && !S.renfort) return false;
+    S.patUsed += own; pay('staff', rest * P.heure); return true;
+  }
+  pay('staff', h * P.heure); return true;
+}
+function capOf(h) { return STOCKS[h.sto].cap; }
+function usedOf(h) { return sum(h.shell) + sum(h.neg) + 2 * sum(h.pots); }
+function takeFifo(lots, n, maxAge) {
+  lots.sort((a, b) => b.a - a.a);
+  const out = []; let got = 0;
+  for (const l of lots) {
+    if (got >= n) break;
+    if (maxAge != null && l.a > maxAge) continue;
+    const t = Math.min(l.q, n - got); if (t <= 0) continue;
+    l.q -= t; got += t; out.push({q: t, a: l.a});
+  }
+  for (let i = lots.length - 1; i >= 0; i--) if (lots[i].q <= 0) lots.splice(i, 1);
+  return {got, out};
+}
+function unitCost(h) {
+  const pk = (P.pot + P.etiq + P.conso) * S.packIdx;
+  if (h.model === 'C') { const e = P.eggsPot * (1 + P.casse) * eggPrice(S.hubs[0]), mo = P.heure / P.cadEcal + P.transport; return {eggs: e, pack: pk, lab: 0, mo, cad: P.cadEcal, tot: e + pk + mo}; }
+  const eggs = h.model === 'B' ? P.eggsPot * P.negEgg * (0.7 + 0.3 * S.idx) : P.eggsPot * (1 + P.casse) * eggPrice(h);
+  const cad = h.model === 'B' ? P.cadNeg : (h.ecal ? P.cadEcal : P.cadMan);
+  const lab = (isMain(h) && S.done.agr === true) ? 0 : P.labH / cad;
+  const mo = isMain(h) ? 0 : P.heure / cad;
+  return {eggs, pack: (P.pot + P.etiq + P.conso) * S.packIdx, lab, mo, cad, tot: eggs + (P.pot + P.etiq + P.conso) * S.packIdx + lab + mo};
+}
+function eggPrice(h) {
+  let w = 0, t = 0;
+  for (const c of S.contracts) if (c.hub === h.city && c.q > 0) { const f = farmOf(c.farm); w += c.q; t += c.q * farmPrice(f, h); }
+  const hens = h.hens.reduce((a, x) => a + x.n, 0);
+  if (hens) { w += hens * 6; t += hens * 6 * (P.aliment * S.feedIdx / 0.8 + 0.03); }
+  return w ? t / w : 0.30 * S.idx;
+}
+function farmPrice(f, h) { const d = kmBetween(f, cityOf(h.city)); return f.prix * S.idx + Math.max(0, d - 150) * 0.0002; }
+function autoQty(h, dow) {
+  const span = nextOn(h.days, dow) + 0.5;
+  let need = 0;
+  for (const s of actives(h.city)) { const e = expDaily(s) * span; need += e * 1.15 + 1.5 * Math.sqrt(e); }
+  for (const o of S.orders) if (o.st === 'encours' && o.kind === 'event' && o.city === h.city && o.due - S.day <= span + 1) need += o.q;
+  const have = sum(h.pots) + actives(h.city).reduce((a, s) => a + validStock(s), 0);
+  return Math.max(0, Math.ceil(need - have));
+}
+function produce(h, dow) {
+  if (!h.days[dow]) return;
+  if (!S.done.hyg) { h.note = 'Production bloquée : formation hygiène à faire.'; return; }
+  const target = h.auto ? autoQty(h, dow) : h.qty;
+  if (target <= 0) { h.note = 'Pas de production : stock suffisant.'; return; }
+  if (h.model === 'C') {
+    if (S.done.agr !== true) { h.note = 'Envoi impossible : le labo du siège n’est pas agréé.'; return; }
+    const q = Math.max(0, Math.min(target, Math.floor((capOf(h) - usedOf(h)) / 2)));
+    if (!q) { h.note = 'Envoi impossible : stockage plein.'; return; }
+    pay('eggs', q * P.eggsPot * (1 + P.casse) * eggPrice(S.hubs[0]));
+    pay('pack', q * (P.pot + P.etiq + P.conso) * S.packIdx);
+    pay('staff', q / P.cadEcal * P.heure);
+    pay('km', q * P.transport);
+    h.pots.push({q, a: 1});
+    h.note = 'Envoi du ' + fmtD(S.day) + ' : ' + q + ' pots reçus du labo agréé du siège.';
+    return;
+  }
+  const B = h.model === 'B';
+  const per = B ? P.eggsPot : P.eggsPot * (1 + P.casse);
+  const cad = B ? P.cadNeg : (h.ecal ? P.cadEcal : P.cadMan);
+  const byEggs = Math.floor((B ? sum(h.neg) : sum(h.shell)) / per);
+  const byHours = Math.floor((hoursLeft(h) - P.sess) * cad);
+  const room = Math.floor((capOf(h) - usedOf(h)) / 2 + byEggs * per / 2);
+  const q = Math.max(0, Math.min(target, byEggs, byHours, room));
+  if (q <= 0) { h.note = byEggs <= 0 ? 'Production impossible : plus d’œufs au labo.' : 'Production impossible : plus d’heures disponibles.'; if (byEggs <= 0 && isMain(h)) Q.toasts.push({t: 'Plus d’œufs au labo de ' + cityOf(h.city).nom + ' : commandez à un poulailler.', w: true}); return; }
+  takeFifo(B ? h.neg : h.shell, Math.ceil(q * per));
+  const hrs = P.sess + q / cad;
+  useHours(hrs, h);
+  if (!(isMain(h) && S.done.agr === true)) pay('lab', hrs * P.labH);
+  pay('pack', q * (P.pot + P.etiq + P.conso) * S.packIdx);
+  h.pots.push({q, a: 0});
+  h.note = 'Production du ' + fmtD(S.day) + ' : ' + q + ' pots en ' + n1(hrs) + ' h.';
+}
+function routeKm(pts) {
+  let cur = {x: 0, y: 0}, left = pts.slice(), km = 0; const order = [];
+  while (left.length) {
+    let bi = 0, bd = Infinity;
+    left.forEach((p, i) => { const d = Math.hypot(p.x - cur.x, p.y - cur.y); if (d < bd) { bd = d; bi = i; } });
+    km += bd; cur = left.splice(bi, 1)[0]; order.push(cur);
+  }
+  km += Math.hypot(cur.x, cur.y);
+  return {km: km * 1.3, order};
+}
+function deliver(h, dow) {
+  if (!h.dd[dow]) return;
+  const D = dlc(), span = nextOn(h.dd, dow);
+  const plan = []; let total = 0;
+  for (const s of actives(h.city)) {
+    if (!s.fr) continue;
+    const exp = s.stock.reduce((t, l) => t + (l.a >= D ? l.q : 0), 0);
+    const valid = s.stock.reduce((t, l) => t + (l.a < D ? l.q : 0), 0);
+    const e = expDaily(s) * (span + 0.5);
+    let want = h.pol === 'plein' ? s.cap - valid : Math.ceil(e * 1.15 + 1.5 * Math.sqrt(e)) - valid;
+    want = clamp(want, 0, s.cap - valid);
+    if (want > 0 || exp > 0) { plan.push({s, want, exp}); total += want; }
+  }
+  if (!plan.length) return;
+  const avail = h.pots.reduce((t, l) => t + (l.a < D ? l.q : 0), 0);
+  const ratio = total > 0 ? Math.min(1, avail / total) : 0;
+  const V = VEH[h.veh];
+  const r = routeKm(plan.map(p => p.s));
+  const moved = Math.min(total, avail);
+  const trips = Math.max(1, Math.ceil(moved / V.cap));
+  const avgD = plan.reduce((t, p) => t + Math.hypot(p.s.x, p.s.y), 0) / plan.length;
+  const km = r.km + (trips - 1) * 2 * avgD * 1.3;
+  const hrs = km / P.vit + plan.length * P.stopH;
+  if (!useHours(hrs, h)) { h.note = 'Tournée annulée : plus d’heures ce mois-ci (activez le renfort).'; Q.toasts.push({t: h.note, w: true}); return; }
+  pay('km', km * V.km);
+  h.kmM += km;
+  const mo = monthOf(S.day);
+  if (V.froid && mo >= 5 && mo <= 7 && rnd() < (S.done.ther ? 0.02 : 0.045)) {
+    const lostq = takeFifo(h.pots, moved, D - 1).got;
+    S.m.exp += lostq; S.st.exp += lostq; S.rep = Math.max(0, S.rep - 2);
+    log('Chaleur : la glacière a lâché pendant la tournée de ' + cityOf(h.city).nom + ', ' + lostq + ' pots jetés.', true);
+    return;
+  }
+  let given = 0, expT = 0;
+  for (const p of plan) {
+    const e = p.s.stock.filter(l => l.a >= D).reduce((t, l) => t + l.q, 0);
+    p.s.stock = p.s.stock.filter(l => l.a < D);
+    p.s.expM += e; expT += e;
+    const g = Math.floor(p.want * ratio);
+    if (g > 0) { const t = takeFifo(h.pots, g, D - 1); for (const l of t.out) p.s.stock.push(l); given += t.got; }
+  }
+  S.m.exp += expT; S.st.exp += expT;
+  h.last = {d: S.day, km, stops: plan.length, pots: given, exp: expT, h: hrs, order: r.order.map(s => s.id)};
+}
+function sell(s, dow, mo) {
+  s.tS = 0; s.tN = 0;
+  if (s.st !== 'actif' || !s.fr || !S.done.decl) return;
+  const D = dlc();
+  const e = passages(s, dow, mo) * rate(s);
+  let n = Math.max(0, Math.round(e + gauss() * Math.sqrt(e)));
+  const sold = takeFifo(s.stock, n, D).got;
+  const lost = n - sold;
+  const ttc = sold * S.price;
+  const ht = S.tvaOn ? ttc / (1 + P.tva) : ttc;
+  const cust = s.type === 'ent' ? Math.max(0.5, S.price - s.subv) : S.price;
+  const comm = s.type === 'ent' ? 0 : ht * s.comm / 100;
+  const card = sold * cust * P.card;
+  earn(ttc); S.m.ca += ht; S.m.tva += ttc - ht; S.yCA += ht; hubCA(CUR, ht);
+  pay('comm', comm); pay('card', card);
+  s.soldM += sold; s.lostM += lost; s.netM += ht - comm - card;
+  s.h7.push(sold); if (s.h7.length > 7) s.h7.shift();
+  s.tS = sold; s.tN = n;
+  S.m.sold += sold; S.m.lost += lost; S.st.sold += sold; S.st.lost += lost;
+  const tr = s.mas.trait, old = s.stock.some(l => l.a >= D);
+  if (lost > 0) s.sat -= (1.5 + lost * 0.8) * (tr === 'raleur' ? 2 : 1);
+  else if (sold > 0) s.sat += tr === 'fidele' ? 2 : 1.2;
+  if (old) s.sat -= tr === 'point' ? 5 : 1.5;
+  // bouche-à-oreille : l'habitude monte quand le frigo n'est jamais vide [J]
+  s.hab = s.hab || 1;
+  if (lost > 0) s.hab -= Math.min(0.03, 0.006 + 0.002 * lost);
+  else if (sold > 0) s.hab += 0.005;
+  if (old) s.hab -= 0.004;
+  s.hab = clamp(s.hab, 0.6, 1.5);
+  if (tr === 'radin' && S.price > 3.2) s.sat -= 0.5;
+  if (S.price > 3.5) s.sat -= (S.price - 3.5) * 0.6;
+  s.sat += (55 - s.sat) * 0.02;
+  s.sat = clamp(s.sat, 0, 100);
+  if (tr === 'influ' && s.sat > 60) S.rep = Math.min(100, S.rep + 0.05);
+  if (s.sat < 15) s.low++; else s.low = 0;
+  if (s.low >= 10) {
+    log(s.nom + ' en a assez (ruptures, pots périmés) : la salle vous retire l’emplacement.', true);
+    removeSite(s); S.rep = Math.max(0, S.rep - 3);
+  }
+}
+function removeSite(s) {
+  const lost = sum(s.stock); S.m.exp += lost; S.st.exp += lost;
+  if (s.fr === 'achat') S.frigos++;
+  if (s.type === 'ent') { s.st = 'parti'; } else { s.st = 'refus'; s.when = S.day + 60; }
+  s.fr = null; s.stock = []; s.cap = 0; s.low = 0; s.sub = 0;
+}
+function install(s, fr, comm) {
+  if (fr === 'achat') {
+    if (S.frigos > 0) S.frigos--; else invest(P.frBuy);
+  }
+  if (fr !== 'place') pay('fridge', P.frInst);
+  Object.assign(s, {st: 'actif', fr, cap: fr === 'place' ? P.placeCap : P.frCap, comm: comm + (fr === 'place' ? P.placeComm : 0), stock: [], sat: 62, low: 0, hab: 0.85, since: S.day});
+}
+function layRate(a) { return a < 14 ? 0.25 + 0.65 * a / 14 : a < 150 ? 0.9 : a < 400 ? 0.9 - 0.2 * (a - 150) / 250 : 0.65; }
+function supplies(dow) {
+  for (const h of S.hubs) inHub(h, () => suppliesHub(h, dow));
+}
+function suppliesHub(h, dow) {
+  {
+    if (dow === 0) {
+      for (const c of S.contracts) {
+        if (c.hub !== h.city || c.q <= 0) continue;
+        const f = farmOf(c.farm), room = Math.max(0, capOf(h) - usedOf(h)), q = Math.min(c.q, room);
+        if (q < c.q) log('Chambre froide pleine à ' + cityOf(h.city).nom + ' : ' + (c.q - q) + ' œufs de ' + f.nom + ' refusés.', true);
+        if (q > 0) { h.shell.push({q, a: 1}); pay('eggs', q * farmPrice(f, h)); }
+      }
+      if (h.model === 'B' && h.negQ > 0) {
+        const q = Math.min(h.negQ, Math.max(0, capOf(h) - usedOf(h)));
+        if (q > 0) { h.neg.push({q, a: 2}); pay('eggs', q * P.negEgg * (0.7 + 0.3 * S.idx)); }
+      }
+    }
+    for (const x of h.hens) {
+      x.a++;
+      if (x.n > 0 && rnd() < x.n * 0.0002) x.n--;
+      const cared = useHours(P.soinH, h);
+      let eggs = Math.round(x.n * layRate(x.a) * (cared ? 1 : 0.8) * (S.ev.grippe > S.day ? 0.95 : 1));
+      pay('feed', x.n * P.aliment * S.feedIdx);
+      const room = Math.max(0, capOf(h) - usedOf(h));
+      if (eggs > room) eggs = room;
+      if (eggs > 0) h.shell.push({q: eggs, a: 0});
+    }
+  }
+}
+function ageAll() {
+  const D = dlc();
+  for (const h of S.hubs) {
+    for (const arr of [h.shell, h.neg, h.pots]) for (const l of arr) l.a++;
+    const oldS = h.shell.filter(l => l.a > P.shellLife).reduce((t, l) => t + l.q, 0);
+    h.shell = h.shell.filter(l => l.a <= P.shellLife);
+    h.neg = h.neg.filter(l => l.a <= P.negLife);
+    const oldP = h.pots.filter(l => l.a >= D).reduce((t, l) => t + l.q, 0);
+    h.pots = h.pots.filter(l => l.a < D);
+    if (oldP) { S.m.exp += oldP; S.st.exp += oldP; }
+    if (oldS) S.eggX = (S.eggX || 0) + oldS;
+    if (oldS > 50) Q.toasts.push({t: oldS + ' œufs trop vieux jetés à ' + cityOf(h.city).nom + '.', w: true});
+  }
+  for (const s of S.sites) for (const l of s.stock) l.a++;
+}
+function resolveDemarches() {
+  for (const s of S.sites) {
+    if (s.st === 'attente' && s.when <= S.day) {
+      if (rnd() < s.p) {
+        inHub(hubOf(s.city), () => install(s, s.offer.fr, s.offer.comm));
+        log('Oui ! ' + s.nom + ' accepte votre frigo (' + s.comm + ' % de commission). ' + s.mas.nom + ' a déjà faim.');
+      } else { s.st = 'refus'; s.when = S.day + 45; log(s.nom + ' refuse pour l’instant. Nouvelle tentative possible le ' + fmtD(s.when) + '.', true); }
+    }
+    if (s.st === 'refus' && s.when <= S.day) s.st = 'libre';
+  }
+}
+function chance(s, comm, fr) {
+  const T = TYPES[s.type];
+  let p = T.acc + (comm - 15) * 0.025 + (S.rep - 40) * 0.004 + (S.done.avocat ? 0.08 : 0) + (fr === 'achat' ? 0.05 : 0) + (fr === 'place' ? 0.1 : 0);
+  return T.acc ? clamp(p, 0.03, 0.95) : 0;
+}
+function fulfil() {
+  const D = dlc();
+  for (const o of S.orders) {
+    if (o.st !== 'encours') continue;
+    const h = hubOf(o.city); if (!h) continue;
+    inHub(h, () => fulfilOne(o, h, D));
+  }
+  for (const o of S.orders) if (o.st === 'offre' && o.exp < S.day) o.st = 'expire';
+  if (S.orders.length > 60) S.orders = S.orders.filter(o => o.st === 'offre' || o.st === 'encours').concat(S.orders.filter(o => o.st !== 'offre' && o.st !== 'encours').slice(-20));
+}
+function fulfilOne(o, h, D) {
+  {
+    if (o.kind === 'event' && o.due <= S.day) {
+      const avail = h.pots.reduce((t, l) => t + (l.a < D ? l.q : 0), 0);
+      if (avail >= o.q && useHours(2, h)) {
+        takeFifo(h.pots, o.q, D - 1);
+        const ht = o.q * o.unit; earn(ht * (S.tvaOn ? 1.055 : 1)); S.m.ca += ht; S.yCA += ht; hubCA(h, ht); if (S.tvaOn) S.m.tva += ht * 0.055;
+        pay('km', 25 * VEH[h.veh].km); S.m.sold += o.q; S.st.sold += o.q;
+        o.st = 'fait'; S.rep = Math.min(100, S.rep + 1.5);
+        log('Commande livrée : ' + o.titre + ', ' + o.q + ' pots, ' + eur(ht) + '.');
+      } else { o.st = 'rate'; S.rep = Math.max(0, S.rep - 5); log('Commande ratée : ' + o.titre + ' (il manquait des pots). Réputation en baisse.', true); }
+    }
+    if ((o.kind === 'cantine' || o.kind === 'gros') && dateOf(S.day).getDate() <= 7 && dowOf(S.day) === 1 && o.last !== monthOf(S.day)) {
+      o.last = monthOf(S.day);
+      const per = o.kind === 'cantine' ? 1 + P.casse : P.eggsPot * (1 + P.casse);
+      const needE = Math.ceil(o.q * per);
+      const hrs = 2 + (o.kind === 'cantine' ? o.q / (h.ecal ? 600 : 150) : o.q / (h.ecal ? P.cadEcal : P.cadMan));
+      if (sum(h.shell) >= needE && useHours(hrs, h)) {
+        takeFifo(h.shell, needE);
+        if (o.kind === 'gros') pay('pack', o.q * (P.pot + P.etiq) * S.packIdx); else pay('pack', o.q / 150 * 4);
+        const ht = o.q * o.unit; S.m.ca += ht; S.yCA += ht; hubCA(h, ht); S.recv.push({d: S.day + 30, x: ht * (S.tvaOn ? 1.055 : 1)}); if (S.tvaOn) S.m.tva += ht * 0.055;
+        pay('km', 40 * VEH[h.veh].km);
+        log('Livraison mensuelle « ' + o.titre + ' » : ' + n0(o.q) + (o.kind === 'cantine' ? ' œufs' : ' pots') + ', payée à 30 jours (' + eur(ht) + ').');
+      } else { S.rep = Math.max(0, S.rep - 4); pay('amende', o.q * o.unit * 0.1); log('Livraison « ' + o.titre + ' » impossible ce mois-ci : pénalité de 10 %.', true); }
+      o.mois--; if (o.mois <= 0) { o.st = 'fait'; log('Contrat terminé : ' + o.titre + '.'); }
+    }
+  }
+}
+const ENTMAX = 8;
+const entCount = cid => S.sites.filter(s => s.type === 'ent' && s.city === cid && s.st === 'actif').length + S.orders.filter(o => o.kind === 'ent' && o.city === cid && o.st === 'offre').length;
+function entOffer(h) {
+  const c = cityOf(h.city), a = rnd() * 6.28, r = 3 + rnd() * 8;
+  const o = {id: S.oid++, kind: 'ent', city: h.city, titre: pick(ENTS) + ' (' + c.nom + ')', mem: 150 + Math.round(rnd() * 35) * 10, sub: 150 + Math.round(rnd() * 15) * 10, subv: Math.round(rnd() * 4) / 10, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.8, exp: S.day + 7, st: 'offre'};
+  S.orders.push(o); Q.dirty = true;
+  return o;
+}
+function newOrders() {
+  if (!S.done.decl || !S.hubs.length) return;
+  const h = pick(S.hubs), c = cityOf(h.city);
+  if (S.rep >= 25 && actives().length && rnd() < 1 / 26) {
+    const q = pick([120, 180, 240, 300, 400, 600]);
+    S.orders.push({id: S.oid++, kind: 'event', city: h.city, titre: pick(EVNOMS) + ' de ' + c.nom, q, unit: Math.round((1.9 + rnd() * 0.6) * 100) / 100, due: S.day + 6 + Math.floor(rnd() * 7), exp: S.day + 4, st: 'offre'});
+    Q.dirty = true;
+  }
+  if (S.rep >= 35 && rnd() < 1 / 34 && entCount(h.city) < ENTMAX) entOffer(h);
+  if (S.done.agr === true && rnd() < 1 / 40) {
+    S.orders.push({id: S.oid++, kind: 'cantine', city: S.hubs[0].city, titre: 'Cuisine centrale de ' + cityOf(S.hubs[0].city).nom, q: 2000 + Math.round(rnd() * 30) * 100, unit: Math.round((0.35 + rnd() * 0.1) * 100) / 100, mois: 6, exp: S.day + 10, st: 'offre'});
+    Q.dirty = true;
+  }
+  if (S.done.agr === true && rnd() < 1 / 55) {
+    S.orders.push({id: S.oid++, kind: 'gros', city: S.hubs[0].city, titre: 'Opérateur de frigos FrigoMarché', q: 800 + Math.round(rnd() * 12) * 100, unit: 1.6, mois: 6, exp: S.day + 10, st: 'offre'});
+    Q.dirty = true;
+  }
+  if (S.hubs.length >= 2 && S.rep >= 45 && rnd() < 1 / 60) {
+    const chains = {};
+    for (const s of S.sites) if (s.type === 'chaine' && s.st === 'libre' && hubOf(s.city)) { const b = s.nom.split(' ').slice(0, 2).join(' '); (chains[b] = chains[b] || []).push(s.id); }
+    const ok = Object.entries(chains).filter(([, v]) => v.length >= 2);
+    if (ok.length) { const [b, ids] = pick(ok); S.orders.push({id: S.oid++, kind: 'chaine', city: h.city, titre: 'Contrat-cadre ' + b, ids, comm: 20, exp: S.day + 10, st: 'offre'}); Q.dirty = true; }
+  }
+}
+const EVTS = [
+  {w: 1, ok: () => !(S.ev.grippe > S.day), go() {
+    S.ev.grippe = S.day + 60; S.idx = Math.min(1.8, S.idx * 1.4);
+    let t = 'le cours de l’œuf grimpe de 40 % pendant deux mois.';
+    for (const h of S.hubs) for (const x of h.hens) if (rnd() < 0.15) { const ind = x.n * P.poulette * 0.5; x.n = 0; earn(ind); t += ' Un foyer près de votre poulailler de ' + cityOf(h.city).nom + ' : troupeau abattu, indemnisé ' + eur(ind) + '.'; }
+    news('Grippe aviaire', t);
+  }},
+  {w: 2, ok: () => actives().some(s => s.fr === 'loc' || s.fr === 'achat'), go() {
+    const s = pick(actives().filter(x => x.fr === 'loc' || x.fr === 'achat')); const q = sum(s.stock);
+    s.stock = []; S.m.exp += q; S.st.exp += q;
+    if (s.fr === 'achat') pay('fridge', 250);
+    log('Panne du frigo chez ' + s.nom + ' : ' + q + ' pots jetés' + (s.fr === 'achat' ? ', réparation 250 €.' : ' (réparé par le loueur).'), true);
+  }},
+  {w: 2, ok: () => actives().length > 0, go() {
+    const s = pick(actives()); s.boost = S.day + 14; s.boostF = 1.4; S.rep = Math.min(100, S.rep + 5);
+    log('Coup de buzz : ' + s.mas.nom + ' poste une vidéo « mes œufs du frigo de ' + s.nom + ' ». Ventes +40 % pendant deux semaines dans sa salle.');
+  }},
+  {w: 1.5, ok: () => S.done.decl && actives().length > 0, go() {
+    let f = 0, t = [];
+    if (!S.done.pms) { f += 1500; t.push('pas de plan de maîtrise sanitaire'); }
+    if (!S.done.duree) { f += 800; t.push('DLC sans étude de durée de vie'); }
+    if (actives().some(s => s.stock.some(l => l.a >= dlc()))) { f += 750; t.push('pots périmés dans un frigo'); }
+    if (f) { pay('amende', f); S.rep = Math.max(0, S.rep - 4); news('Contrôle de la DDPP', t.join(', ') + ' : amende de ' + eur(f) + '.'); }
+    else { S.rep = Math.min(100, S.rep + 2); log('Contrôle de la DDPP sans remarque. Bravo !'); }
+  }},
+  {w: 1, ok: () => !(S.ev.conc && S.ev.conc.until > S.day), go() {
+    const c = cityOf(pick(S.hubs).city); S.ev.conc = {city: c.id, until: S.day + 60};
+    news('Concurrence', 'ProtéiBox installe des distributeurs de barres dans les salles de ' + c.nom + ' : ventes en baisse pendant deux mois' + (S.rep > 70 ? ', mais votre réputation limite la casse.' : '.'));
+  }},
+  {w: 1, ok: () => !(S.ev.pots > S.day), go() { S.ev.pots = S.day + 30; S.packIdx = 1.3; log('Pénurie de pots en plastique : emballages +30 % pendant un mois.', true); }},
+  {w: 2, ok: () => [5, 6, 7].includes(monthOf(S.day)) && !(S.ev.canic > S.day), go() { S.ev.canic = S.day + 10; log('Canicule : les salles se vident un peu (−10 % pendant dix jours) et les glacières souffrent.', true); }},
+  {w: 1.5, ok: () => S.rep > 30, go() { S.rep = Math.min(100, S.rep + 4); log('La Gazette de la Fonte publie un article sur « les œufs durs qui font gonfler les biceps ». Réputation +4.'); }},
+  {w: 1, ok: () => S.hubs.some(h => h.hens.length) && !(S.ev.alim > S.day), go() { S.ev.alim = S.day + 90; S.feedIdx = 1.2; log('Le prix de l’aliment des poules augmente de 20 % pendant trois mois.', true); }},
+  {w: 2, ok: () => actives().length > 0, go() {
+    const s = pick(actives()); s.boost = S.day + 7; s.boostF = 1.15;
+    log(s.mas.nom + ' mange ' + (6 + Math.floor(rnd() * 9)) + ' œufs d’affilée devant toute la salle : nouveau record chez ' + s.nom + ' !');
+  }},
+  {w: 1, ok: () => actives().some(s => sum(s.stock) > 5), go() {
+    const s = pick(actives().filter(x => sum(x.stock) > 5)); takeFifo(s.stock, 4); S.m.exp += 4;
+    log('Un petit malin a forcé la porte du frigo chez ' + s.nom + ' : 4 pots envolés.', true);
+  }},
+  {w: 1.5, ok: () => !(S.ev.promo > S.day), go() { S.ev.promo = S.day + 14; log('Promo géante sur les barres protéinées : −10 % de ventes pendant deux semaines.', true); }}
+];
+function events() {
+  if (S.ev.grippe && S.ev.grippe <= S.day && S.idx > 1.05) { S.idx = 1 + (S.idx - 1) * 0.3; delete S.ev.grippe; log('Fin de l’épisode de grippe aviaire : le cours de l’œuf se détend.'); }
+  if (S.ev.pots && S.ev.pots <= S.day) { S.packIdx = 1; delete S.ev.pots; }
+  if (S.ev.alim && S.ev.alim <= S.day) { S.feedIdx = 1; delete S.ev.alim; }
+  if (S.day < 10 || rnd() > 1 / 11) return;
+  const ok = EVTS.filter(e => e.ok()); if (!ok.length) return;
+  let x = rnd() * ok.reduce((t, e) => t + e.w, 0);
+  for (const e of ok) { x -= e.w; if (x <= 0) { e.go(); break; } }
+}
+function simDay() {
+  if (S.over) return;
+  const dow = dowOf(S.day), mo = monthOf(S.day);
+  ageAll();
+  supplies(dow);
+  for (const h of S.hubs) inHub(h, () => produce(h, dow));
+  fulfil();
+  for (const h of S.hubs) inHub(h, () => deliver(h, dow));
+  for (const s of S.sites) if (s.st === 'actif') inHub(hubOf(s.city), () => sell(s, dow, mo)); else { s.tS = 0; s.tN = 0; }
+  resolveDemarches();
+  const act = actives();
+  if (act.length) { const avg = act.reduce((t, s) => t + s.sat, 0) / act.length; S.rep = clamp(S.rep + (avg - S.rep) * 0.01, 0, 100); }
+  for (let i = S.recv.length - 1; i >= 0; i--) if (S.recv[i].d <= S.day) { earn(S.recv[i].x); S.recv.splice(i, 1); }
+  if (S.agrAt != null && S.agrAt <= S.day && S.done.agr !== true) { S.done.agr = true; S.agrAt = null; news('Agrément CE accordé', 'votre labo est agréé. Les cantines et les grossistes peuvent maintenant vous commander.'); }
+  if (!S.tvaOn && S.yCA > P.fr2) { S.tvaOn = true; news('Franchise de TVA perdue', 'chiffre d’affaires de l’année au-dessus de 93 500 € : vous reversez maintenant 10 % de TVA sur chaque pot.'); }
+  if (S.cash < 0) pay('fin', -S.cash * P.agios / 365);
+  newOrders();
+  events();
+  S.neg = S.cash < P.decouvert ? S.neg + 1 : 0;
+  if (S.neg === 10) news('Votre banquier s’inquiète', 'découvert dépassé depuis 10 jours. Encore 20 jours et il coupe tout.');
+  if (S.neg >= 30 && !S.noOver) { S.over = true; news('Faillite', 'la banque ferme le robinet. Rejouez depuis l’onglet Partie.'); }
+  S.day++;
+  if (monthOf(S.day) !== mo) monthClose(mo);
+  checkAch();
+  Q.dirty = true;
+}
+// loyer d'un frigo connecté : tarif flotte dégressif, dans la fourchette 100-250 €/mois de l'étude [E]/[J]
+function rentNow(n) { n = n == null ? actives().filter(s => s.fr === 'loc').length : n; return n >= 25 ? 110 : n >= 10 ? 140 : P.frRent; }
+function monthClose(mo) {
+  const y = dateOf(S.day - 1).getFullYear(), yi = y - 2027, rent = rentNow();
+  S.eggXp = S.eggX || 0; S.eggX = 0;
+  for (const s of actives()) inHub(hubOf(s.city), () => { if (s.fr === 'loc') pay('fridge', rent); if (s.fr === 'achat') pay('fridge', P.frPlat); });
+  pay('fixe', P.fixe);
+  if (S.statut === 'sasu') pay('fixe', P.sasuCompta);
+  S.hubs.forEach((h, i) => inHub(h, () => { if (i > 0) pay('hubs', P.hubMois); pay('veh', VEH[h.veh].mois); pay('hubs', STOCKS[h.sto].mois); if (i === 0 && S.done.agr === true) pay('hubs', P.agrLoyer); }));
+  for (const s of actives()) if (s.type === 'ent' && s.sub) { const x = s.sub; earn(x * (S.tvaOn ? 1.2 : 1)); S.m.ca += x; S.yCA += x; hubCA(hubOf(s.city), x); if (S.tvaOn) S.m.tva += x * 0.2; s.netM += x; }
+  for (const L of S.loans) {
+    if (L.left <= 0) continue;
+    const it = L.left * L.rate / 12, pr = Math.min(L.left, L.mens - it);
+    pay('fin', it); S.cash -= pr; L.left -= pr;
+  }
+  S.loans = S.loans.filter(L => L.left > 0.5);
+  if (S.statut === 'micro') {
+    const r = P.cotis + P.cfp + (yi >= 1 ? P.cma : 0); let part = 0;
+    for (const h of S.hubs) inHub(h, () => { const x = (h.m ? h.m.ca : 0) * r; pay('cotis', x); part += x; });
+    pay('cotis', S.m.ca * r - part);
+  }
+  S.cash -= S.m.tva;
+  if (mo === 11) {
+    if (yi >= 1) pay('cotis', P.cfe);
+    if (S.statut === 'sasu') {
+      const prof = S.yRes + resOf(S.m);
+      if (prof > 0) { const is = 0.15 * Math.min(prof, 42500) + 0.25 * Math.max(0, prof - 42500); pay('cotis', is); log('Impôt sur les sociétés de l’année : ' + eur(is) + '.'); }
+    }
+    if (S.statut === 'micro' && S.yCA > P.microCap) { S.capY++; if (S.capY >= 2) { S.statut = 'sasu'; S.done.sasu = true; pay('fixe', P.sasu); news('Fin de la micro-entreprise', 'deux ans au-dessus du plafond : votre comptable vous fait passer en SASU.'); } else log('Plafond de la micro-entreprise dépassé cette année (203 100 €). Encore une fois et vous devrez passer en société.', true); }
+    else S.capY = 0;
+    S.pyCA = S.yCA; S.yCA = 0; S.yRes = 0;
+    S.tvaOn = S.pyCA > P.fr1;
+    if (!S.tvaOn) log('Nouvelle année : vous restez en franchise de TVA.');
+  }
+  const res = resOf(S.m);
+  S.yRes += res;
+  S.hist.push(Object.assign({}, S.m, {mois: dateOf(S.day - 1).toLocaleDateString('fr-FR', {month: 'short', year: '2-digit'}), res, cash: S.cash}));
+  if (S.hist.length > 36) S.hist.shift();
+  for (const s of S.sites) { s.prev = {sold: s.soldM, lost: s.lostM, exp: s.expM, net: s.netM}; s.soldM = 0; s.lostM = 0; s.expM = 0; s.netM = 0; }
+  if (!(S.ev.grippe > S.day)) S.idx = clamp(S.idx * (1 + (rnd() - 0.5) * 0.06), 0.85, 1.6);
+  S.m = emptyM(); S.patUsed = 0;
+  for (const h of S.hubs) { h.kmM = 0; h.pm = h.m || emptyM(); h.m = emptyM(); }
+  log('Bilan de ' + fmtM(S.day - 1) + ' : résultat ' + eur(res) + ', trésorerie ' + eur(S.cash) + '.', res < 0);
+}
+function resOf(m) { let c = 0; for (const [k] of COSTS) c += m[k]; return m.ca - c; }
+const ACH = [
+  ['decl', 'Activité déclarée', () => S.done.decl],
+  ['frigo', 'Premier frigo installé', () => actives().length > 0],
+  ['pot1', 'Premier pot vendu', () => S.st.sold >= 1],
+  ['pot100', '100 pots vendus', () => S.st.sold >= 100],
+  ['pot1000', '1 000 pots vendus', () => S.st.sold >= 1000],
+  ['benef', 'Premier mois bénéficiaire', () => S.hist.some(h => h.res > 0)],
+  ['pdv5', '5 points de vente', () => actives().length >= 5],
+  ['ecal', 'Une écaleuse au labo', () => S.hubs.some(h => h.ecal)],
+  ['poule', 'Votre premier poulailler', () => S.hubs.some(h => h.hens.length)],
+  ['ville2', 'Une deuxième ville', () => S.hubs.length >= 2],
+  ['smic', 'Un mois à plus d’un Smic net (1 478 €)', () => S.hist.some(h => h.res >= P.smic)],
+  ['pdv20', '20 points de vente', () => actives().length >= 20],
+  ['pot10k', '10 000 pots vendus', () => S.st.sold >= 10000],
+  ['agr', 'Agrément CE obtenu', () => S.done.agr === true],
+  ['tva', 'Franchise de TVA dépassée', () => S.tvaOn],
+  ['ville5', 'Présent dans 5 villes', () => S.hubs.length >= 5],
+  ['tour', 'Tour de France : les 12 villes', () => S.hubs.length >= CITIES.length]
+];
+function checkAch() { for (const [k, t, f] of ACH) if (S.ach[k] == null && f()) { S.ach[k] = S.day; log('Objectif atteint : ' + t + ' !'); } }
+// ===== Actions du joueur =====
+function warn(t) { Q.toasts.push({t, w: true}); return false; }
+function loanCap() { const r = S.hist.slice(-12).reduce((t, h) => t + h.res, 0); return Math.min(120000, Math.max(30000, Math.round(4 * r / 1000) * 1000)); }
+function canPay(x) { return S.cash >= x ? true : warn('Trésorerie insuffisante : il faut ' + eur(x) + '.'); }
+const hubAt = c => hubOf(c) || S.hubs[0];
+const ACT = {
+  speed(n) { S.speed = +n; },
+  price(v) { S.price = Math.round(+v * 10) / 10; },
+  comm(v) { S.comm = +v; },
+  hPat(v) { S.hPat = +v; },
+  renfort() { S.renfort = !S.renfort; },
+  dem(k) {
+    const d = DEM.find(x => x.k === k); if (!d || S.done[k]) return;
+    if (d.req && !d.req.every(r => S.done[r])) return warn('Faites d’abord : ' + d.req.map(r => DEM.find(x => x.k === r).nom).join(', ') + '.');
+    if (k === 'agr' && S.agrAt != null) return;
+    if (!canPay(d.prix)) return;
+    if (k === 'agr') { invest(d.prix); S.agrAt = S.day + P.agrDelai; log('Travaux du labo et dossier d’agrément déposés : réponse vers le ' + fmtD(S.agrAt) + '.'); return; }
+    if (k === 'ct' || k === 'duree' || k === 'ther' || k === 'visu' || k === 'inpi') invest(d.prix); else pay(k === 'sasu' ? 'fixe' : 'fixe', d.prix);
+    S.done[k] = true;
+    if (k === 'inpi') S.rep = Math.min(100, S.rep + 5);
+    if (k === 'sasu') S.statut = 'sasu';
+    log('Fait : ' + d.nom + (d.prix ? ' (' + eur(d.prix) + ')' : '') + '.');
+  },
+  demarcher(id, comm, fr) {
+    const s = siteOf(+id); if (!s || s.st !== 'libre') return;
+    if (!S.done.decl) return warn('Déclarez d’abord votre activité (onglet Démarches).');
+    const h = hubOf(s.city); if (!h) return warn('Ouvrez d’abord une antenne à ' + cityOf(s.city).nom + '.');
+    if (fr === 'achat' && S.frigos === 0 && !canPay(P.frBuy + P.frInst)) return;
+    if (fr === 'place' && !TYPES[s.type].place) return warn('Cette salle n’a pas de frigo à partager.');
+    if (!inHub(h, () => useHours(2, h))) return warn('Plus d’heures disponibles ce mois-ci : activez le renfort payé.');
+    comm = +comm;
+    s.p = chance(s, comm, fr); s.offer = {comm, fr}; s.st = 'attente';
+    s.when = S.day + (TYPES[s.type].delai || 3 + Math.floor(rnd() * 5));
+    log('Rendez-vous chez ' + s.nom + ' : réponse vers le ' + fmtD(s.when) + '.');
+  },
+  retirer(id) { const s = siteOf(+id); if (s && s.st === 'actif') { removeSite(s); if (s.type !== 'ent') s.when = S.day + 30; log('Frigo retiré de ' + s.nom + '.'); } },
+  racheter(id) { const s = siteOf(+id); if (!s || s.fr !== 'loc') return; if (S.frigos > 0) S.frigos--; else { if (!canPay(P.frBuy)) return; invest(P.frBuy); } s.fr = 'achat'; log('Frigo racheté chez ' + s.nom + ' : plus que 30 €/mois de plateforme.'); },
+  degust(id) {
+    const s = siteOf(+id), h = s && hubOf(s.city); if (!s || !h || s.st !== 'actif') return;
+    if (s.boost > S.day) return warn('Une animation est déjà en cours dans cette salle.');
+    const got = takeFifo(h.pots, 20, dlc() - 1).got; if (got < 10) return warn('Pas assez de pots au labo pour une dégustation (20 pots).');
+    inHub(h, () => useHours(2, h)); S.m.exp += got; s.boost = S.day + 14; s.boostF = 1.3; s.sat = Math.min(100, s.sat + 10); S.rep = Math.min(100, S.rep + 1);
+    log('Dégustation chez ' + s.nom + ' : ' + got + ' pots offerts, ventes +30 % pendant deux semaines.');
+  },
+  express(id) {
+    const s = siteOf(+id), h = s && hubOf(s.city); if (!s || !h || s.st !== 'actif') return;
+    const D = dlc(), need = s.cap - validStock(s); if (need <= 0) return warn('Ce frigo est déjà plein.');
+    const km = Math.hypot(s.x, s.y) * 2 * 1.3;
+    if (!inHub(h, () => useHours(km / P.vit + P.stopH, h))) return warn('Plus d’heures disponibles.');
+    const t = takeFifo(h.pots, need, D - 1); if (!t.got) return warn('Aucun pot frais au labo.');
+    const e = s.stock.filter(l => l.a >= D).reduce((a, l) => a + l.q, 0); s.stock = s.stock.filter(l => l.a < D); S.m.exp += e; s.expM += e;
+    for (const l of t.out) s.stock.push(l);
+    inHub(h, () => pay('km', km * VEH[h.veh].km)); log('Livraison express chez ' + s.nom + ' : ' + t.got + ' pots, ' + n1(km) + ' km.');
+  },
+  contract(fid, cid, q) {
+    q = +q; const f = farmOf(fid); if (!f) return;
+    if (q > 0 && q < f.min) q = f.min;
+    let c = S.contracts.find(x => x.farm === fid && x.hub === cid);
+    if (!c) { c = {farm: fid, hub: cid, q: 0}; S.contracts.push(c); }
+    c.q = q; S.contracts = S.contracts.filter(x => x.q > 0);
+  },
+  negQ(cid, q) { hubAt(cid).negQ = +q; },
+  model(cid, m) {
+    const h = hubAt(cid);
+    if (m === 'C' && (isMain(h) || S.done.agr !== true)) return warn('Il faut l’agrément CE du labo du siège pour approvisionner une antenne.');
+    h.model = m;
+  },
+  day(cid, i) { const h = hubAt(cid); h.days[+i] = h.days[+i] ? 0 : 1; },
+  dday(cid, i) { const h = hubAt(cid); h.dd[+i] = h.dd[+i] ? 0 : 1; },
+  auto(cid) { const h = hubAt(cid); h.auto = !h.auto; },
+  qty(cid, v) { hubAt(cid).qty = +v; },
+  pol(cid, v) { hubAt(cid).pol = v; },
+  ecal(cid) { const h = hubAt(cid); if (h.ecal || !canPay(P.ecalPrix)) return; invest(P.ecalPrix); h.ecal = true; log('Écaleuse installée à ' + cityOf(h.city).nom + ' : 120 pots par heure au lieu de 50.'); },
+  veh(cid, k) {
+    const h = hubAt(cid), V = VEH[k]; if (!V || h.veh === k) return;
+    if (V.prix && !h.own[k]) { if (!canPay(V.prix)) return; invest(V.prix); h.own[k] = true; }
+    h.veh = k; log('Logistique de ' + cityOf(h.city).nom + ' : ' + V.nom + '.');
+  },
+  sto(cid, k) {
+    const h = hubAt(cid), T = STOCKS[k]; if (!T || h.sto === k) return;
+    if (T.prix && !h.own[k]) { if (!canPay(T.prix)) return; invest(T.prix); h.own[k] = true; }
+    h.sto = k; log('Stockage à ' + cityOf(h.city).nom + ' : ' + T.nom + ' (' + n0(T.cap) + ' œufs).');
+  },
+  poulailler(cid) {
+    const h = hubAt(cid), x = P.poulPrix + P.poules * P.poulette;
+    if (h.hens.length >= 4) return warn('Quatre poulaillers par ville au maximum.');
+    if (!canPay(x)) return; invest(x); h.hens.push({n: P.poules, a: 0});
+    log('Poulailler mobile installé près de ' + cityOf(h.city).nom + ' : 250 poules plein air arrivent.');
+  },
+  reformer(cid, i) {
+    const h = hubAt(cid), x = h.hens[+i]; if (!x) return;
+    const cost = P.poules * P.poulette; if (!canPay(cost - x.n)) return;
+    earn(x.n); invest(cost); x.n = P.poules; x.a = 0; log('Troupeau renouvelé : ' + P.poules + ' poulettes.');
+  },
+  antenne(cid) {
+    if (hubOf(cid)) return; if (!S.done.decl) return warn('Déclarez d’abord votre activité.');
+    if (!canPay(P.hubPrix)) return; invest(P.hubPrix);
+    const nh = mkHub(cid); nh.since = S.day; if (S.done.ct) { nh.days = [1, 0, 0, 1, 0, 0, 0]; nh.dd = [1, 0, 0, 1, 0, 0, 0]; }
+    S.hubs.push(nh); S.view = 'city'; S.city = cid; S.sel = null;
+    log('Antenne ouverte à ' + cityOf(cid).nom + ' : cuisine partagée trouvée, équipe payée à l’heure.');
+  },
+  accept(id) {
+    const o = S.orders.find(x => x.id === +id); if (!o || o.st !== 'offre') return;
+    if (o.kind === 'ent') {
+      const c = cityOf(o.city), s = {id: S.nid++, city: o.city, nom: o.titre.replace(/ \(.*\)$/, ''), type: 'ent', quart: c.q[0], mem: o.mem, x: o.x, y: o.y,
+        mas: {nom: pick(MASC), trait: pick(Object.keys(TRAITS)), look: Object.assign(randLook(rnd), {top: 'tee'})}, st: 'libre', fr: null, cap: 0, comm: 0,
+        stock: [], sat: 60, when: 0, p: 0, offer: null, h7: [], soldM: 0, lostM: 0, expM: 0, netM: 0, prev: null, boost: 0, boostF: 1, low: 0, sub: o.sub, subv: o.subv, tS: 0, tN: 0, hab: 0.85};
+      S.sites.push(s); install(s, 'loc', 0); o.st = 'fait';
+      log('Frigo santé installé chez ' + s.nom + ' : abonnement ' + eur(o.sub) + '/mois' + (o.subv ? ', pot subventionné ' + eur2(o.subv) : '') + '.');
+      return;
+    }
+    if (o.kind === 'chaine') {
+      let n = 0; for (const id2 of o.ids) { const s = siteOf(id2); if (s && s.st === 'libre') { install(s, 'loc', o.comm - 0); n++; } }
+      o.st = 'fait'; log('Contrat-cadre signé : ' + n + ' clubs équipés d’un coup.'); return;
+    }
+    o.st = 'encours'; if (o.kind !== 'event') o.last = -1;
+    log('Commande acceptée : ' + o.titre + '.');
+  },
+  refuse(id) { const o = S.orders.find(x => x.id === +id); if (o && o.st === 'offre') o.st = 'refuse'; },
+  prospect(cid) {
+    const h = hubOf(cid); if (!h) return; if (!S.done.decl) return warn('Déclarez d’abord votre activité.');
+    S.prosp = S.prosp || {};
+    if (S.prosp[cid] > S.day) return warn('Déjà fait cette semaine à ' + cityOf(cid).nom + ' : nouvelle tournée le ' + fmtD(S.prosp[cid]) + '.');
+    if (!inHub(h, () => useHours(4, h))) return warn('Plus d’heures disponibles ce mois-ci : activez le renfort payé.');
+    if (entCount(cid) >= ENTMAX) return warn('Les grandes entreprises de ' + cityOf(cid).nom + ' sont toutes démarchées (' + ENTMAX + ' au plus par ville).');
+    S.prosp[cid] = S.day + 7;
+    if (rnd() < clamp(0.1 + S.rep / 300, 0.1, 0.4)) { const o = entOffer(h); log('Prospection réussie : ' + o.titre + ' veut un frigo santé (voir Commandes).'); }
+    else log('Prospection à ' + cityOf(cid).nom + ' : quatre rendez-vous, pas de suite pour l’instant.', true);
+  },
+  pret(x) {
+    x = +x; const tot = S.loans.filter(L => L.k === 'banque').reduce((t, L) => t + L.left, 0), cap = loanCap();
+    if (tot + x > cap) return warn('La banque plafonne vos prêts à ' + eur(cap) + ' (4 fois le résultat des 12 derniers mois, 30 000 € au moins).');
+    if (S.neg > 0) return warn('Pas de prêt tant que vous êtes au-delà du découvert autorisé.');
+    const r = P.pret / 12, mens = x * r / (1 - Math.pow(1 + r, -60));
+    S.loans.push({k: 'banque', left: x, mens, rate: P.pret, x}); S.cash += x;
+    log('Prêt bancaire de ' + eur(x) + ' sur 5 ans : ' + eur2(mens) + ' par mois.');
+  },
+  honneur() {
+    if (S.honneur) return; if (S.day > 365 * 3) return warn('Le prêt d’honneur est réservé aux entreprises de moins de 3 ans.');
+    const bank = S.loans.filter(L => L.k === 'banque').reduce((t, L) => t + L.x, 0);
+    const x = Math.min(P.honneur, bank); if (x < 1500) return warn('Il faut d’abord un prêt bancaire au moins égal (1 500 € minimum).');
+    S.loans.push({k: 'honneur', left: x, mens: x / 60, rate: 0, x}); S.cash += x; S.honneur = true;
+    log('Prêt d’honneur de ' + eur(x) + ' à 0 % sur 5 ans.');
+  }
+};
+// ===== Dessin (canvas 640 x 400) =====
+const W = 640, H = 400, FY = 340, FX = 566;
+const FR = [[51.08,2.55],[50.95,1.85],[50.73,1.6],[50.4,1.56],[50.1,1.5],[49.92,1.08],[49.75,0.35],[49.49,0.11],[49.42,0.23],[49.36,0.07],[49.28,-0.25],[49.35,-0.75],[49.39,-1.05],[49.5,-1.27],[49.67,-1.26],[49.65,-1.62],[49.72,-1.94],[49.45,-1.85],[49.1,-1.6],[48.84,-1.6],[48.65,-1.5],[48.68,-1.85],[48.65,-2.03],[48.55,-2.75],[48.78,-3.05],[48.82,-3.45],[48.72,-4.0],[48.62,-4.55],[48.36,-4.77],[48.2,-4.55],[48.1,-4.33],[48.04,-4.73],[47.8,-4.37],[47.87,-3.92],[47.73,-3.37],[47.48,-3.12],[47.5,-2.75],[47.29,-2.51],[47.27,-2.2],[47.11,-2.1],[46.78,-2.07],[46.49,-1.78],[46.16,-1.15],[45.95,-1.1],[45.62,-1.03],[45.57,-1.06],[45.3,-1.16],[45.0,-1.2],[44.63,-1.25],[44.4,-1.25],[44.2,-1.3],[43.85,-1.4],[43.64,-1.45],[43.48,-1.56],[43.37,-1.78],[43.1,-1.25],[43.0,-0.95],[42.8,-0.53],[42.8,-0.1],[42.7,0.3],[42.85,0.85],[42.7,1.1],[42.6,1.45],[42.5,1.75],[42.45,2.5],[42.42,2.9],[42.44,3.17],[42.55,3.05],[42.92,3.05],[43.15,3.17],[43.28,3.48],[43.4,3.7],[43.56,4.08],[43.45,4.4],[43.35,4.75],[43.4,4.9],[43.3,5.35],[43.17,5.6],[43.1,5.93],[43.03,6.15],[43.27,6.64],[43.42,6.85],[43.55,7.02],[43.7,7.27],[43.78,7.5],[44.13,7.67],[44.42,6.89],[44.67,7.05],[44.93,6.73],[45.25,6.9],[45.68,6.88],[45.83,6.86],[46.15,6.8],[46.39,6.8],[46.4,6.59],[46.37,6.48],[46.25,6.25],[46.15,5.97],[46.48,6.06],[46.9,6.45],[47.3,7.0],[47.5,7.0],[47.59,7.59],[48.1,7.58],[48.58,7.8],[48.97,8.23],[49.04,7.95],[49.15,7.45],[49.1,7.05],[49.47,6.37],[49.52,5.8],[49.75,4.95],[50.15,4.82],[49.98,4.45],[50.3,4.05],[50.5,3.6],[50.7,3.15],[50.8,2.8],[50.95,2.55]];
+const CORSE = [[43.0,9.4],[42.7,9.47],[42.55,9.53],[42.1,9.55],[41.7,9.4],[41.39,9.17],[41.5,8.8],[41.92,8.62],[42.2,8.55],[42.45,8.65],[42.6,8.85],[42.75,9.2]];
+const proj = (lat, lon) => [131 + (lon + 5.2) * 0.69 * 37, 15 + (51.2 - lat) * 37];
+let X = null, BG = null;
+const UI = {tab: 'bureau', hub: 0, hits: [], hover: null, frac: 0, rm: false, hold: false, last: 0};
+function R(x, y, w, h, c) { X.fillStyle = c; X.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function T(t, x, y, c, sz, al, bold) { X.font = (bold ? 'bold ' : '') + (sz || 12) + 'px "Lucida Console",Consolas,monospace'; X.fillStyle = c || '#fff'; X.textAlign = al || 'left'; X.textBaseline = 'alphabetic'; X.fillText(t, Math.round(x), Math.round(y)); }
+function box(x, y, w, h, bg, bd) { R(x, y, w, h, bd || '#fff'); R(x + 2, y + 2, w - 4, h - 4, bg || '#00306a'); }
+function bubble(t, x, y) {
+  X.font = 'bold 11px "Lucida Console",Consolas,monospace';
+  const w = Math.min(230, X.measureText(t).width + 12), bx = clamp(x - w / 2, 4, W - w - 4), by = y - 24;
+  R(bx - 2, by - 2, w + 4, 22, '#000'); R(bx, by, w, 18, '#fff'); R(x - 3, by + 18, 6, 4, '#000'); R(x - 2, by + 18, 4, 3, '#fff');
+  T(t, bx + 6, by + 13, '#000', 11, 'left', true);
+}
+// ---------- Personnages ----------
+function guy(x, y, L, pose, fr, u, dir) {
+  const r = (a, b, c, d, col) => { const x0 = dir > 0 ? a : -c; R(x + x0 * u, y + b * u, (c - a) * u, (d - b) * u, col); };
+  const sk = L.skin, dk = 'rgba(0,0,0,.22)';
+  let dy = 0;
+  if (pose === 'squat' && fr) dy = 4;
+  if ((pose === 'pull' || pose === 'climb') && fr) dy = -3;
+  const legH = pose === 'squat' && fr ? -9 : -13;
+  // jambes
+  if (pose === 'row') { r(-5, -5, 12, -1, sk); r(10, -5, 14, 0, '#222'); }
+  else {
+    const w1 = pose === 'walk' && fr ? 1 : 0, w2 = pose === 'walk' && !fr ? 1 : 0;
+    r(-5, legH - w1, -1, -2 - w1, sk); r(1, legH - w2, 5, -2 - w2, sk);
+    r(-6, -2 - w1, -1, 0 - w1, '#222'); r(1, -2 - w2, 6, 0 - w2, '#222');
+  }
+  const o = (pose === 'row' ? 6 : 0) + dy + (legH + 13);
+  const rr = (a, b, c, d, col) => r(a, b + o, c, d + o, col);
+  rr(-6, -16, 6, -11, L.sh);
+  for (let i = 0; i < 12; i++) { const hw = 5 + i / 3; rr(-hw, -17 - i, hw, -16 - i, L.top === 'nu' ? sk : L.tc); }
+  if (L.top === 'nu') { rr(-8, -25, -1, -24, dk); rr(1, -25, 8, -24, dk); rr(-2, -22, -1, -18, dk); rr(1, -22, 2, -18, dk); rr(-3, -20, 3, -19, dk); }
+  if (L.belt) { rr(-7, -17, 7, -15, '#e6b422'); rr(-2, -18, 2, -14, '#fff2a0'); }
+  rr(-2, -30, 2, -28, sk); rr(-4, -37, 4, -30, sk);
+  rr(-2, -35, -1, -34, '#000'); rr(1, -35, 2, -34, '#000');
+  rr(-1, -32, 1, -31, '#7a1010');
+  if (L.mous) rr(-3, -33, 3, -32, L.hc);
+  const hc = L.hc;
+  if (L.hair === 'afro') { rr(-6, -42, 6, -36, hc); rr(-7, -40, -4, -32, hc); rr(4, -40, 7, -32, hc); }
+  else if (L.hair === 'court') rr(-4, -38, 4, -36, hc);
+  else if (L.hair === 'crete') rr(-1, -41, 1, -37, hc);
+  else if (L.hair === 'queue') { rr(-4, -38, 4, -36, hc); rr(-6, -37, -4, -32, hc); }
+  else if (L.hair === 'meche') { rr(-4, -38, 4, -36, hc); rr(0, -37, 5, -35, hc); }
+  else rr(1, -37, 3, -36, 'rgba(255,255,255,.5)');
+  if (L.band) rr(-4, -37, 4, -36, L.band);
+  const arm = L.top === 'tee' ? L.tc : sk;
+  const down = s => { rr(8 * s > 0 ? 8 : -11, -28, 8 * s > 0 ? 11 : -8, -20, arm); rr(s > 0 ? 10 : -12, -27, s > 0 ? 12 : -10, -22, arm); rr(s > 0 ? 8 : -11, -20, s > 0 ? 11 : -8, -12, sk); };
+  const up = (s, hi) => { rr(s > 0 ? 8 : -11, -36 + hi, s > 0 ? 11 : -8, -28, arm); rr(s > 0 ? 8 : -11, -44 + hi, s > 0 ? 11 : -8, -36 + hi, sk); };
+  const bar = yb => { rr(-17, yb, 17, yb + 2, '#c0c4cc'); rr(-20, yb - 4, -16, yb + 6, '#111'); rr(16, yb - 4, 20, yb + 6, '#111'); };
+  if (pose === 'press' || pose === 'pull') { const hi = fr ? 0 : 6; up(1, hi); up(-1, hi); bar(-46 + hi); }
+  else if (pose === 'climb') { up(1, fr ? 0 : 6); up(-1, fr ? 6 : 0); }
+  else if (pose === 'squat') { up(1, 10); up(-1, 10); bar(-31); }
+  else if (pose === 'curl') { if (fr) { rr(8, -28, 11, -22, arm); rr(8, -30, 12, -26, sk); rr(6, -32, 14, -30, '#333'); down(-1); rr(-14, -12, -6, -10, '#333'); } else { down(1); rr(6, -12, 14, -10, '#333'); rr(-11, -28, -8, -22, arm); rr(-12, -30, -8, -26, sk); rr(-14, -32, -6, -30, '#333'); } }
+  else if (pose === 'punch') { const ext = fr ? 10 : 4; rr(8, -28, 12, -25, arm); rr(12, -28, 12 + ext, -25, sk); rr(12 + ext, -29, 15 + ext, -24, '#c1121f'); rr(-11, -31, -8, -22, arm); rr(-10, -34, -6, -30, '#c1121f'); }
+  else if (pose === 'kb') { down(1); down(-1); rr(-3, fr ? -22 : -12, 3, fr ? -17 : -7, '#111'); }
+  else if (pose === 'row') { const p = fr ? 4 : 10; rr(8, -26, 8 + p, -23, sk); rr(-11, -26, -8, -23, sk); rr(8 + p, -27, 10 + p, -22, '#444'); }
+  else if (pose === 'eat') { down(-1); rr(8, -28, 11, -22, arm); rr(4, -32, 9, -28, sk); rr(2, -36, 7, -31, '#fff'); rr(3, -35, 6, -33, '#ffc93c'); }
+  else if (pose === 'angry') { up(1, 4); up(-1, 4); }
+  else { const sw = pose === 'walk' ? (fr ? 1 : -1) : 0; down(1); down(-1); if (sw) rr(8, -14 + sw, 11, -12 + sw, sk); }
+}
+// ---------- Agrès ----------
+function equip(k, x) {
+  const g = '#8a8f98', b = '#111';
+  if (k === 'rack') { R(x - 30, FY - 130, 5, 130, g); R(x + 25, FY - 130, 5, 130, g); R(x - 30, FY - 132, 60, 4, g); R(x - 44, FY - 96, 88, 3, '#c0c4cc'); R(x - 48, FY - 104, 6, 18, b); R(x + 42, FY - 104, 6, 18, b); }
+  else if (k === 'bench') { R(x - 34, FY - 26, 68, 7, '#7a1f1f'); R(x - 28, FY - 19, 4, 19, g); R(x + 24, FY - 19, 4, 19, g); R(x - 30, FY - 70, 4, 44, g); R(x + 26, FY - 70, 4, 44, g); }
+  else if (k === 'dumb') { R(x - 38, FY - 44, 76, 4, g); R(x - 34, FY - 40, 4, 40, g); R(x + 30, FY - 40, 4, 40, g); for (let i = 0; i < 5; i++) { R(x - 32 + i * 14, FY - 52, 10, 8, b); } }
+  else if (k === 'bag') { R(x + 28, FY - 190, 2, 70, g); R(x + 18, FY - 122, 22, 74, '#a4161a'); R(x + 21, FY - 118, 4, 66, '#c9302c'); R(x + 18, FY - 124, 22, 4, b); }
+  else if (k === 'tread') { R(x - 40, FY - 10, 80, 10, b); R(x - 36, FY - 12, 72, 3, '#444'); R(x + 30, FY - 76, 4, 66, g); R(x + 20, FY - 86, 22, 12, '#333'); R(x + 23, FY - 83, 16, 6, '#3fd37a'); }
+  else if (k === 'machine') { R(x - 40, FY - 140, 5, 140, g); R(x - 40, FY - 140, 80, 5, g); R(x + 20, FY - 96, 16, 76, '#222'); for (let i = 0; i < 8; i++) R(x + 20, FY - 94 + i * 9, 16, 2, '#555'); R(x + 10, FY - 135, 1, 50, '#ccc'); }
+  else if (k === 'rig') { R(x - 34, FY - 160, 5, 160, g); R(x + 29, FY - 160, 5, 160, g); R(x - 38, FY - 162, 76, 5, g); }
+  else if (k === 'kb') { for (let i = 0; i < 3; i++) { R(x + 18 + i * 12, FY - 12, 10, 10, b); R(x + 20 + i * 12, FY - 16, 6, 4, b); } }
+  else if (k === 'rower') { R(x - 30, FY - 6, 70, 4, g); R(x + 34, FY - 22, 14, 20, b); R(x + 37, FY - 19, 8, 14, '#444'); }
+  else if (k === 'wall') { R(x - 44, FY - 230, 88, 230, '#c9a66b'); R(x - 44, FY - 230, 88, 3, '#8a6d3b'); const cs = ['#e63946', '#2a9d8f', '#ffb703', '#1d4ed8', '#f15bb5']; for (let i = 0; i < 14; i++) R(x - 38 + ((i * 37) % 76), FY - 220 + ((i * 53) % 200), 6, 5, cs[i % 5]); R(x - 50, FY - 8, 100, 8, '#1d4ed8'); }
+  else if (k === 'mat') R(x - 44, FY - 8, 88, 8, '#1d4ed8');
+  else if (k === 'pan') { R(x - 24, FY - 150, 48, 10, '#8a6d3b'); R(x - 20, FY - 147, 8, 3, '#5a4525'); R(x + 12, FY - 147, 8, 3, '#5a4525'); }
+  else if (k === 'desk') { R(x - 40, FY - 42, 80, 6, '#8a6d3b'); R(x - 36, FY - 36, 4, 36, '#5a4525'); R(x + 32, FY - 36, 4, 36, '#5a4525'); R(x - 14, FY - 70, 30, 22, '#222'); R(x - 11, FY - 67, 24, 16, '#5fa8d3'); }
+  else if (k === 'coffee') { R(x + 12, FY - 80, 26, 80, '#2b2b2b'); R(x + 16, FY - 72, 18, 10, '#d62828'); R(x + 20, FY - 40, 10, 8, '#fff'); }
+  else if (k === 'baby') { R(x - 40, FY - 40, 80, 14, '#2f7d32'); R(x - 40, FY - 40, 80, 3, '#5a4525'); R(x - 36, FY - 26, 4, 26, '#5a4525'); R(x + 32, FY - 26, 4, 26, '#5a4525'); }
+}
+const STA = {
+  indep: [[110, 'rack', 'squat'], [215, 'bench', 'press'], [320, 'dumb', 'curl'], [425, 'bag', 'punch']],
+  chaine: [[100, 'tread', 'walk'], [190, 'tread', 'walk'], [300, 'machine', 'row'], [410, 'dumb', 'curl']],
+  cross: [[100, 'rig', 'pull'], [205, 'kb', 'kb'], [305, 'rower', 'row'], [415, 'rack', 'press']],
+  grimpe: [[90, 'wall', 'climb'], [180, 'wall', 'climb'], [270, 'wall', 'climb'], [370, 'pan', 'pull'], [450, 'mat', 'idle']],
+  low: [[100, 'tread', 'walk'], [200, 'machine', 'row'], [310, 'dumb', 'curl'], [420, 'rack', 'squat']],
+  ent: [[110, 'desk', 'idle'], [230, 'coffee', 'idle'], [360, 'baby', 'punch']]
+};
+const WALL = {indep: ['#8c3b2a', '#6e2d20', '#2b2b2b'], chaine: ['#36506e', '#2a3f57', '#4a4a52'], cross: ['#6b6b6b', '#585858', '#1c1c1c'], grimpe: ['#a8c5da', '#8fb3cc', '#3d4a5c'], low: ['#263238', '#1c252a', '#3a3a3a'], ent: ['#dfe6ee', '#c9d3de', '#6b7f99']};
+const PH = {
+  work: ['Han !', 'Allez !', 'Encore une !', 'Ouf…', 'Pas de douleur, pas d’omelette !', 'Ça brûle !'],
+  eat: ['Miam !', 'Protéines !', '12 g de protéines !', 'Rien de tel qu’un œuf dur', 'Ça, c’est du carburant !', 'Gonflé à bloc !'],
+  vide: ['Y’a plus d’œufs !', 'Frigo vide…', 'Bon, une barre alors…'],
+  pitch: ['Y’aurait pas des œufs durs ici ?', 'Un frigo d’œufs, ce serait top', 'J’ai faim après la séance…'],
+  gros: ['J’en prends deux !', 'Encore un pot !'], radin: ['Hmm, c’est pas donné…'], point: ['Fabriqué quand, ça ?', 'DLC vérifiée !'],
+  influ: ['Story Insta !', 'Abonnez-vous !'], raleur: ['C’est pas trop tôt !'], fidele: ['Comme d’hab !']
+};
+const SC = {id: null, actors: [], fx: [], door: 0};
+function actor(look, big, i) { return {look, big, lane: i % 3, x: 40 + Math.random() * 380, st: 'go', tgt: 0, tx: 60 + Math.random() * 300, tm: 0, pose: 'walk', dir: 1, bub: null, bt: 0, n: 0, ph: Math.random() * 6}; }
+function sceneFor(s) {
+  if (SC.id === s.id) return;
+  SC.id = s.id; SC.fx = []; SC.door = 0;
+  const n = clamp(Math.round(passages(s, null, monthOf(S.day)) / 45), 1, 4), st = STA[s.type];
+  SC.actors = [actor(s.mas.look, true, 0)];
+  for (let i = 1; i <= n; i++) SC.actors.push(actor(randLook(), false, i));
+  SC.actors.forEach((a, i) => { const k = i % st.length; a.tgt = k; a.x = a.tx = st[k][0] + (a.lane - 1) * 10; a.st = 'work'; a.pose = st[k][2]; a.tm = 1 + Math.random() * 4; });
+}
+function say(a, list) { a.bub = pick(list, Math.random); a.bt = 2.2; }
+function sceneTick(s, dt) {
+  sceneFor(s);
+  const st = STA[s.type], has = s.st === 'actif' && s.fr;
+  for (const a of SC.actors) {
+    if (a.bt > 0) a.bt -= dt; else a.bub = null;
+    if (a.st === 'go') {
+      const sp = (a.big ? 55 : 70) * dt, d = a.tx - a.x;
+      a.pose = 'walk'; a.dir = d >= 0 ? 1 : -1;
+      if (UI.rm || Math.abs(d) <= sp) {
+        a.x = a.tx;
+        if (a.tgt === 'out') { const k = Math.floor(Math.random() * st.length); Object.assign(a, actor(randLook(), false, a.lane), {x: -30, tgt: k, tx: st[k][0] + (a.lane - 1) * 10}); continue; }
+        if (a.tgt === 'fr') { a.st = 'take'; a.tm = 1; SC.door = 1; a.dir = 1; }
+        else { a.st = 'work'; a.tm = 3 + Math.random() * 3; a.pose = (st[a.tgt] || st[0])[2]; a.dir = 1; }
+      } else a.x += Math.sign(d) * sp;
+    } else if (a.st === 'work') {
+      a.tm -= dt;
+      if (!a.bub && Math.random() < dt * (a.big ? 0.12 : 0.05)) say(a, has || !a.big ? PH.work : PH.pitch);
+      if (a.tm <= 0) {
+        a.n++;
+        if (!a.big && a.n > 3) { a.st = 'go'; a.tgt = 'out'; a.tx = -40; }
+        else if (has && Math.random() < 0.45) { a.st = 'go'; a.tgt = 'fr'; a.tx = FX - 54 - a.lane * 6; }
+        else { let k; do { k = Math.floor(Math.random() * st.length); } while (k === a.tgt && st.length > 1); a.st = 'go'; a.tgt = k; a.tx = st[k][0] + (a.lane - 1) * 10; }
+      }
+    } else if (a.st === 'take') {
+      a.tm -= dt;
+      if (a.tm <= 0) {
+        SC.door = 0;
+        if (validStock(s) > 0) { a.pose = 'eat'; say(a, a.big && PH[s.mas.trait] && Math.random() < 0.5 ? PH[s.mas.trait] : (S.price >= 3.3 && Math.random() < 0.5 ? ['À ce prix-là ?!'] : PH.eat)); SC.fx.push({x: a.x, y: FY - 120, t: 1.4, s: '+' + eur2(S.price)}); if (S.sound) beep(880, 0.05); }
+        else { a.pose = 'angry'; say(a, PH.vide); }
+        a.st = 'eat'; a.tm = 1.6;
+      }
+    } else if (a.st === 'eat') {
+      a.tm -= dt;
+      if (a.tm <= 0) { const k = Math.floor(Math.random() * st.length); a.st = 'go'; a.tgt = k; a.tx = st[k][0] + (a.lane - 1) * 10; }
+    }
+  }
+  for (const f of SC.fx) { f.t -= dt; f.y -= 22 * dt; }
+  SC.fx = SC.fx.filter(f => f.t > 0);
+}
+function drawFridge(s) {
+  const has = s.st === 'actif' && s.fr;
+  if (!has) {
+    if (s.type === 'low') { R(FX - 34, FY - 160, 68, 160, '#111'); R(FX - 28, FY - 150, 40, 110, '#333'); for (let i = 0; i < 12; i++) R(FX - 25 + (i % 3) * 12, FY - 146 + Math.floor(i / 3) * 26, 9, 14, ['#e63946', '#ffb703', '#2a9d8f'][i % 3]); T('FitXpress', FX, FY - 166, '#fff', 11, 'center', true); return; }
+    X.setLineDash([6, 5]); X.strokeStyle = '#fff'; X.lineWidth = 2; X.strokeRect(FX - 34, FY - 160, 68, 160); X.setLineDash([]);
+    T('Votre', FX, FY - 96, '#fff', 12, 'center', true); T('frigo', FX, FY - 80, '#fff', 12, 'center', true); T('ici ?', FX, FY - 64, '#ffc93c', 12, 'center', true);
+    return;
+  }
+  const D = dlc(), place = s.fr === 'place';
+  R(FX - 36, FY - 176, 72, 176, '#000'); R(FX - 34, FY - 174, 68, 174, place ? '#b9c4cf' : '#e3e8ee');
+  R(FX - 34, FY - 174, 68, 18, place ? '#5a6b7c' : '#ff8800'); T(place ? 'Salle' : 'ŒUFS DURS', FX, FY - 161, '#000', 11, 'center', true);
+  R(FX - 28, FY - 150, 56, 120, '#9fd3e8');
+  const valid = validStock(s), old = sum(s.stock) - valid, slots = 20;
+  const fv = Math.round(Math.min(1, valid / s.cap) * slots), fo = Math.min(slots - fv, Math.round(old / s.cap * slots));
+  for (let i = 0; i < slots; i++) {
+    const cx = FX - 25 + (i % 5) * 11, cy = FY - 52 - Math.floor(i / 5) * 28;
+    R(FX - 28, cy + 10, 56, 2, '#6aa7c0');
+    if (i < fv) { R(cx, cy, 9, 9, '#fff'); R(cx + 2, cy + 2, 5, 4, '#ffc93c'); }
+    else if (i < fv + fo) { R(cx, cy, 9, 9, '#9aa58a'); R(cx + 2, cy + 2, 5, 4, '#6b7d4f'); }
+  }
+  R(FX + 4, FY - 26, 30, 14, '#fff'); T(eur2(S.price).replace(' €', '€'), FX + 19, FY - 15, '#000', 10, 'center', true);
+  T(valid + '/' + s.cap, FX - 18, FY - 15, '#000', 10, 'center', true);
+  if (SC.door) { R(FX - 74, FY - 150, 40, 120, 'rgba(200,235,250,.85)'); R(FX - 74, FY - 150, 40, 3, '#fff'); }
+}
+function drawGym(s, t) {
+  sceneFor(s);
+  const [w1, w2, fl] = WALL[s.type];
+  R(0, 0, W, FY, w1);
+  if (s.type === 'indep') for (let y = 8; y < FY; y += 16) for (let x = (y / 16 % 2) * 16; x < W; x += 32) R(x, y, 30, 1, w2);
+  else for (let x = 0; x < W; x += 64) R(x, 0, 2, FY, w2);
+  R(30, 34, 130, 74, '#000'); R(33, 37, 124, 68, '#7ec8e3'); R(33, 80, 124, 25, '#5fa8d3');
+  for (let i = 0; i < 6; i++) R(36 + i * 20, 62 + (i * 7) % 18, 14, 43 - (i * 7) % 18, '#3b5f7a');
+  R(186, 26, 250, 30, '#000'); R(188, 28, 246, 26, '#111'); T(s.nom.slice(0, 30), 311, 46, '#ffc93c', 13, 'center', true);
+  if (s.type !== 'ent') { R(462, 70, 70, 50, '#f4f1de'); T('PAS DE', 497, 88, '#c1121f', 10, 'center', true); T('DOULEUR,', 497, 100, '#c1121f', 10, 'center', true); T('PAS D’OMELETTE', 497, 114, '#000', 8, 'center', true); }
+  R(0, FY, W, H - FY, fl); for (let x = 0; x < W; x += 40) R(x, FY, 1, H - FY, 'rgba(255,255,255,.08)');
+  for (const [x, k] of STA[s.type]) equip(k, x);
+  drawFridge(s);
+  const fr = a => Math.floor(t * (a.pose === 'walk' ? 6 : 1.6) + a.ph) % 2;
+  for (const a of SC.actors.slice().sort((p, q) => p.lane - q.lane)) {
+    guy(a.x, FY + a.lane * 7 + 2, a.look, a.pose, UI.rm ? 0 : fr(a), a.big ? 3 : 2, a.dir);
+  }
+  for (const a of SC.actors) if (a.bub) bubble(a.bub, a.x, FY + a.lane * 7 - (a.big ? 132 : 92));
+  for (const f of SC.fx) { X.globalAlpha = clamp(f.t, 0, 1); T(f.s, f.x, f.y, '#ffc93c', 13, 'center', true); X.globalAlpha = 1; }
+  box(8, H - 40, 380, 36, '#00306a');
+  const e = expDaily(s);
+  T(s.mas.nom + ', ' + TRAITS[s.mas.trait].nom, 16, H - 26, '#ffc93c', 11, 'left', true);
+  T(n0(s.mem) + (s.type === 'ent' ? ' salariés' : ' adhérents') + ' · ~' + n0(passages(s, null, monthOf(S.day))) + ' passages/j · ~' + n1(e) + ' pots/j', 16, H - 12, '#fff', 11);
+  UI.hits = [{x: FX, y: FY - 90, r: 60, k: 'site', id: s.id}];
+}
+// ---------- Carte de France ----------
+function buildBG() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#003a78'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0a4a8f'; for (let y = 0; y < H; y += 4) for (let x = (y / 4 % 2) * 4; x < W; x += 8) g.fillRect(x, y, 1, 1);
+  const poly = pts => { g.beginPath(); pts.forEach(([la, lo], i) => { const [x, y] = proj(la, lo); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+  for (const p of [FR, CORSE]) { poly(p); g.fillStyle = '#0b2a0b'; g.save(); g.translate(3, 3); g.fill(); g.restore(); poly(p); g.fillStyle = '#5f9b45'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#e8f5d0'; g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1);
+  return c;
+}
+function hen(x, y) { R(x - 5, y - 4, 10, 7, '#fff'); R(x + 3, y - 8, 4, 5, '#fff'); R(x + 4, y - 10, 2, 2, '#d62828'); R(x + 7, y - 6, 2, 1, '#ffb703'); R(x - 2, y + 3, 1, 3, '#ffb703'); R(x + 1, y + 3, 1, 3, '#ffb703'); }
+function drawFrance(t) {
+  if (!BG) BG = buildBG();
+  X.drawImage(BG, 0, 0);
+  UI.hits = [];
+  const dow = dowOf(S.day);
+  for (const c of S.contracts) {
+    const f = farmOf(c.farm), ci = cityOf(c.hub), [x1, y1] = proj(f.lat, f.lon), [x2, y2] = proj(ci.lat, ci.lon);
+    X.setLineDash([4, 4]); X.strokeStyle = '#ffc93c'; X.lineWidth = 2; X.beginPath(); X.moveTo(x1, y1); X.lineTo(x2, y2); X.stroke(); X.setLineDash([]);
+    if (dow === 0 && S.speed > 0) { const k = UI.frac; R(x1 + (x2 - x1) * k - 3, y1 + (y2 - y1) * k - 4, 6, 8, '#fff6dc'); }
+  }
+  for (const f of FARMS) { const [x, y] = proj(f.lat, f.lon); hen(x, y); UI.hits.push({x, y, r: 10, k: 'farm', id: f.id}); }
+  for (const c of CITIES) {
+    const [x, y] = proj(c.lat, c.lon), h = hubOf(c.id);
+    if (h) { R(x - 6, y - 6, 12, 12, '#000'); R(x - 5, y - 5, 10, 10, '#ff8800'); R(x + 3, y - 20, 2, 16, '#fff'); R(x + 5, y - 20, 9, 6, '#ff8800'); }
+    else { R(x - 4, y - 4, 8, 8, '#000'); R(x - 3, y - 3, 6, 6, '#fff'); }
+    T(c.nom, x + c.lx, y + c.ly, h ? '#ffc93c' : '#fff', 12, 'left', true);
+    if (h) { const a = actives(c.id).length, tot = S.sites.filter(s => s.city === c.id && s.type !== 'ent').length; T(a + '/' + tot + ' salles', x + c.lx, y + c.ly + 12, '#fff', 10); }
+    UI.hits.push({x, y, r: 14, k: 'city', id: c.id});
+  }
+  const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : ''), nh = S.hubs.reduce((t, h) => t + h.hens.length, 0);
+  box(W - 214, 8, 206, 74, '#00306a');
+  T('Réseau', W - 204, 26, '#ffc93c', 12, 'left', true);
+  T(pl(S.hubs.length, 'ville') + ' · ' + pl(actives().length, 'frigo'), W - 204, 44, '#fff', 11);
+  T(pl(nh, 'poulailler') + ' · ' + pl(S.contracts.length, 'ferme'), W - 204, 60, '#fff', 11);
+  T('Cliquez une ville ou une ferme', W - 204, 76, '#c9d8ec', 10);
+  hoverTip();
+}
+// ---------- Vue de ville ----------
+const cx = x => 320 + x * 15, cy = y => 205 + y * 15;
+const qlab = s => s.quart.length > 13 ? s.quart.slice(0, 12) + '.' : s.quart;
+// Écarte les salles pour que leurs étiquettes ne se chevauchent pas (affichage seulement, les distances de tournée restent celles de la simulation)
+function layout(cid, ss) {
+  const key = ss.map(s => s.id).join(','), L = UI.lay || (UI.lay = {});
+  if (L[cid] && L[cid].key === key) return L[cid].pos;
+  const P = ss.map(s => ({id: s.id, x: cx(s.x), y: cy(s.y), w: Math.max(36, qlab(s).length * 6.2 + 6)}));
+  for (let it = 0; it < 300; it++) {
+    let moved = false;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], dx = a.x - 320, ox = 30 + a.w / 2 - Math.abs(dx), up = a.y - 132, dn = 254 - a.y;
+      if (ox > 0 && up > 0 && dn > 0) {
+        moved = true;
+        const m = Math.min(ox, up, dn);
+        if (m === ox) a.x += (dx >= 0 ? 1 : -1) * (ox + 1); else if (m === up) a.y -= up + 1; else a.y += dn + 1;
+      }
+      for (let j = i + 1; j < P.length; j++) {
+        const b = P[j], ex = b.x - a.x, ey = b.y - a.y;
+        const px = (a.w + b.w) / 2 + 6 - Math.abs(ex), py = 50 - Math.abs(ey);
+        if (px > 0 && py > 0) {
+          moved = true;
+          if (px < py) { const k = (ex >= 0 ? 1 : -1) * (px / 2 + 0.5); a.x -= k; b.x += k; }
+          else { const k = (ey >= 0 ? 1 : -1) * (py / 2 + 0.5); a.y -= k; b.y += k; }
+        }
+      }
+    }
+    for (const a of P) {
+      a.x = clamp(a.x, 8 + a.w / 2, W - 8 - a.w / 2); a.y = clamp(a.y, 40, H - 34);
+      if (a.x - a.w / 2 < 252 && a.y < 92) a.y = 92;
+    }
+    if (!moved) break;
+  }
+  // s'il reste un chevauchement, on cherche la place libre la plus proche (spirale)
+  const free = (a, x, y) => x - a.w / 2 >= 8 && x + a.w / 2 <= W - 8 && y >= 40 && y <= H - 34 && !(x - a.w / 2 < 252 && y < 92)
+    && !(Math.abs(x - 320) < 30 + a.w / 2 && y > 132 && y < 254)
+    && P.every(b => b === a || Math.abs(b.x - x) >= (a.w + b.w) / 2 + 6 || Math.abs(b.y - y) >= 50);
+  for (const a of P) if (!free(a, a.x, a.y)) {
+    search: for (let r = 6; r < 420; r += 6) for (let k = 0; k < 24; k++) {
+      const t = k / 24 * Math.PI * 2, x = a.x + Math.cos(t) * r, y = a.y + Math.sin(t) * r * 0.7;
+      if (free(a, x, y)) { a.x = x; a.y = y; break search; }
+    }
+  }
+  const pos = {}; for (const a of P) pos[a.id] = [Math.round(a.x), Math.round(a.y)];
+  L[cid] = {key, pos};
+  return pos;
+}
+function site(s, t, pos) {
+  const [x, y] = pos[s.id] || [cx(s.x), cy(s.y)], sel = S.sel && S.sel.k === 'site' && S.sel.id === s.id;
+  const col = {indep: '#b5523b', chaine: '#2f6f9f', cross: '#555', grimpe: '#c9a227', low: '#1c1c1c', ent: '#6b7f99'}[s.type];
+  if (sel) { R(x - 17, y - 17, 34, 38, '#ffc93c'); }
+  R(x - 13, y - 13, 26, 22, '#000'); R(x - 11, y - 11, 22, 18, col);
+  R(x - 13, y - 17, 26, 5, s.st === 'actif' ? '#ff8800' : '#888');
+  if (s.type === 'ent') { for (let i = 0; i < 3; i++) R(x - 8 + i * 6, y - 8, 4, 12, '#bcd'); }
+  else { R(x - 7, y - 3, 14, 2, '#ddd'); R(x - 9, y - 6, 3, 8, '#ddd'); R(x + 6, y - 6, 3, 8, '#ddd'); }
+  if (s.type === 'low') { R(x - 9, y - 1, 18, 2, '#d62828'); }
+  if (s.st === 'actif') {
+    const v = validStock(s), k = s.cap ? v / s.cap : 0;
+    R(x - 13, y + 11, 26, 5, '#000'); R(x - 12, y + 12, 24 * k, 3, v === 0 ? '#ff5a4a' : '#ffc93c');
+    if (v === 0 && Math.floor(t * 3) % 2) { X.strokeStyle = '#ff5a4a'; X.lineWidth = 2; X.strokeRect(x - 15, y - 19, 30, 37); }
+  }
+  if (s.st === 'attente') T('?', x + 14, y - 10, '#ffc93c', 14, 'left', true);
+  T(qlab(s), x, y + 28, s.st === 'actif' ? '#ffc93c' : '#dde6f0', 10, 'center');
+  UI.hits.push({x, y, r: 16, k: 'site', id: s.id});
+}
+function drawCity(t) {
+  const c = cityOf(S.city), h = hubOf(S.city);
+  R(0, 0, W, H, '#00264d');
+  for (let x = 0; x < W; x += 32) R(x, 0, 1, H, '#0a3a6e');
+  for (let y = 0; y < H; y += 32) R(0, y, W, 1, '#0a3a6e');
+  UI.hits = [];
+  const ss = S.sites.filter(s => s.city === S.city && s.st !== 'parti'), pos = layout(S.city, ss);
+  if (h && h.last && h.last.order && h.last.order.length) {
+    const pts = [[320, 205]].concat(h.last.order.map(id => siteOf(id)).filter(Boolean).map(s => pos[s.id] || [cx(s.x), cy(s.y)])).concat([[320, 205]]);
+    X.setLineDash([5, 4]); X.strokeStyle = 'rgba(255,255,255,.55)'; X.lineWidth = 2; X.beginPath(); pts.forEach(([x, y], i) => i ? X.lineTo(x, y) : X.moveTo(x, y)); X.stroke(); X.setLineDash([]);
+    let vx = 346, vy = 214;
+    if (h.dd[dowOf(S.day)] && S.speed > 0) {
+      const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); tot += d; }
+      let k = UI.frac * tot;
+      for (let i = 1; i < pts.length; i++) { if (k <= L[i - 1]) { const f = L[i - 1] ? k / L[i - 1] : 0; vx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f; vy = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f; break; } k -= L[i - 1]; }
+    }
+    const V = h.veh.startsWith('van');
+    R(vx - 10, vy - 7, V ? 20 : 16, 10, V ? '#fff' : '#d62828'); R(vx + (V ? 6 : 2), vy - 5, 5, 4, '#7ec8e3'); R(vx - 7, vy + 3, 4, 4, '#000'); R(vx + (V ? 5 : 3), vy + 3, 4, 4, '#000');
+  }
+  if (h) { R(298, 181, 44, 34, '#000'); R(300, 189, 40, 24, '#f4f1de'); R(296, 179, 48, 10, '#ff8800'); R(314, 199, 12, 14, '#5a4525'); R(316, 166, 8, 12, '#fff6dc'); T('Labo', 320, 230, '#ffc93c', 11, 'center', true); UI.hits.push({x: 320, y: 200, r: 20, k: 'hub', id: S.city}); }
+  for (const s of ss) site(s, t, pos);
+  box(8, 8, 238, h ? 60 : 44, '#00306a');
+  T(c.nom, 18, 27, '#ffc93c', 13, 'left', true);
+  if (h) { T('Labo : ' + n0(sum(h.pots)) + ' pots · ' + n0(sum(h.shell) + sum(h.neg)) + ' œufs', 18, 44, '#fff', 11); T('Stockage ' + n0(usedOf(h)) + ' / ' + n0(capOf(h)) + ' · ' + actives(c.id).length + ' frigos', 18, 60, '#fff', 11); }
+  else T('Pas encore d’antenne ici', 18, 44, '#fff', 11);
+  hoverTip();
+}
+function hoverTip() {
+  const hv = UI.hover; if (!hv) return;
+  let t = '';
+  if (hv.k === 'city') { const c = cityOf(hv.id); t = c.nom + (hubOf(c.id) ? ' : antenne ouverte' : ' : ' + c.n + ' salles repérées'); }
+  else if (hv.k === 'farm') { const f = farmOf(hv.id); t = f.nom + ' (' + f.lab + ', ' + eur2(f.prix) + '/œuf)'; }
+  else if (hv.k === 'site') { const s = siteOf(hv.id); if (s) t = s.nom + ' · ' + {libre: 'à démarcher', attente: 'réponse attendue', refus: 'a refusé', actif: validStock(s) + ' pots au frigo', ferme: 'fermée aux frigos tiers', parti: 'parti'}[s.st]; }
+  else if (hv.k === 'hub') t = 'Votre labo';
+  if (t) bubble(t, hv.x, hv.y - 10);
+}
+function draw(t) {
+  if (!X) return;
+  X.imageSmoothingEnabled = false;
+  const sel = S.sel && S.sel.k === 'site' ? siteOf(S.sel.id) : null;
+  if (S.view === 'gym' && sel) drawGym(sel, t);
+  else if (S.view === 'city') drawCity(t);
+  else drawFrance(t);
+}
+let AC = null;
+function beep(f, d) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.03;
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d);
+  } catch (e) { S.sound = false; }
+}
+// ===== Panneaux =====
+const b = (a, args, txt, cls, dis) => `<button class="btn ${cls || ''}" data-a="${a}" data-x="${esc(args)}" data-f="${esc(a + ':' + args)}"${dis ? ' disabled' : ''}>${txt}</button>`;
+const fig = (l, v, c) => `<div class="fig"><span>${l}</span><b class="${c || ''}">${v}</b></div>`;
+const barH = (k, cls) => `<div class="bar"><i class="${cls || ''}" style="width:${clamp(k * 100, 0, 100).toFixed(1)}%"></i></div>`;
+const sgn = x => x >= 0 ? 'pos' : 'neg';
+function curHub() { if (UI.hub >= S.hubs.length) UI.hub = 0; return S.hubs[UI.hub]; }
+function hubSel() {
+  if (S.hubs.length < 2) return '';
+  return `<div class="row"><label for="hubsel">Ville</label><select id="hubsel" data-s="hub">${S.hubs.map((h, i) => `<option value="${i}"${i === UI.hub ? ' selected' : ''}>${cityOf(h.city).nom}</option>`).join('')}</select></div>`;
+}
+function advice() {
+  const d = S.done;
+  if (!d.micro) return 'Créez votre micro-entreprise (onglet Démarches).';
+  if (!d.decl) return 'Déclarez l’activité à la DDPP : c’est gratuit et obligatoire pour vendre.';
+  if (!d.hyg || !d.pms) return 'Faites la formation hygiène et le plan de maîtrise sanitaire avant de produire.';
+  const h = S.hubs[0];
+  if (!S.contracts.length && !h.hens.length && h.model === 'A') return 'Commandez des œufs chaque semaine à un poulailler (onglet Poulaillers).';
+  if (!actives().length) return 'Démarchez une salle : ouvrez la vue Bordeaux et cliquez sur une salle.';
+  const last = S.hist[S.hist.length - 1];
+  if (last && last.sold && last.exp / (last.sold + last.exp) > 0.15) return 'Plus de 15 % de pots jetés le mois dernier : réassort « au plus juste », ou challenge-test pour une DLC de 9 jours.';
+  const eggX = Math.max(S.eggXp || 0, S.eggX || 0);
+  if (eggX > 60) return 'Vous avez jeté ' + n0(eggX) + ' œufs trop vieux en un mois : baissez la livraison hebdomadaire (onglet Poulaillers) ou démarchez d’autres salles pour les écouler.';
+  if (S.patUsed >= S.hPat && S.renfort) return 'Vos heures du mois sont épuisées : tout le reste est payé 15 €/h. Une écaleuse triple la cadence.';
+  const weak = actives().find(s => s.fr === 'loc' && s.type !== 'ent' && s.prev && s.prev.sold < 90);
+  if (weak) return 'Chez ' + weak.nom + ', le frigo loué (' + rentNow() + ' €/mois) ne se paie pas : moins de 3 pots par jour le mois dernier. Rachetez-le, prenez une place dans leur frigo ou retirez-le.';
+  if (!S.prosp && S.rep >= 35) return 'Les entreprises paient un abonnement pour un frigo santé : prospectez-les (onglet Commandes).';
+  if (S.statut === 'micro' && last && last.cotis > 350) return 'En micro-entreprise vous payez ' + eur(last.cotis) + ' de cotisations par mois, même à perte. En SASU : 170 € de comptable et un impôt sur le seul bénéfice (onglet Démarches).';
+  if (!S.done.ct && actives().length >= 3) return 'Avec une DLC de 4 jours il faut trois tournées par semaine. Le challenge-test Listeria la porte à 9 jours : deux tournées suffisent et presque plus rien n’est jeté.';
+  if (S.price < 2.8) return 'L’étude disait : il faut au moins 3 € le pot, 7 pots par jour et par salle, un frigo peu cher et moins de 1 € de coût par pot.';
+  if (!h.hens.length && S.cash > 20000) return 'Avec un poulailler à vous, l’œuf revient vers 0,10 € au lieu de 0,30 €.';
+  const weakHub = S.hubs.find((x, i) => i > 0 && x.pm && resOf(x.pm) < -300 && S.day - (x.since || 0) > 120);
+  if (weakHub) return 'L’antenne de ' + cityOf(weakHub.city).nom + ' perd ' + eur(-resOf(weakHub.pm)) + ' par mois : toutes ses heures sont payées. Écaleuse, salles à fort passage, places dans les frigos des salles… ou l’agrément CE pour fabriquer ses pots au siège.';
+  if (S.hubs.length < 2 && actives().length >= 8 && S.hist.slice(-2).every(x => x.res > 0)) return 'Bordeaux tourne : une antenne dans une autre ville ? Attention, là-bas toutes les heures sont payées (voir Finances, par ville).';
+  return 'Gardez un œil sur les invendus, les ruptures et le coût du frigo par salle.';
+}
+function pBureau() {
+  const last = S.hist[S.hist.length - 1], res = resOf(S.m), D = S.day;
+  const sold7 = actives().reduce((t, s) => t + s.h7.reduce((a, x) => a + x, 0), 0);
+  const alerts = [];
+  for (const s of actives()) { if (validStock(s) === 0) alerts.push(s.nom + ' : frigo vide'); else if (s.stock.some(l => l.a >= dlc())) alerts.push(s.nom + ' : pots périmés à retirer'); }
+  for (const h of S.hubs) if (h.model === 'A' && sum(h.shell) < 100) alerts.push(cityOf(h.city).nom + ' : moins de 100 œufs au labo');
+  if (S.cash < 0) alerts.push('Trésorerie négative : agios à 15 %');
+  if (S.neg > 0) alerts.push('Au-delà du découvert depuis ' + S.neg + ' jours (faillite à 30)');
+  return `<h2>Bureau du patron</h2>
+  <div class="figs">${fig('Trésorerie', eur(S.cash), sgn(S.cash))}${fig('Résultat du mois', eur(res), sgn(res))}${fig('Mois dernier', last ? eur(last.res) : '–', last ? sgn(last.res) : '')}${fig('Pots vendus (7 j)', n0(sold7))}${fig('Vos heures', n0(S.patUsed) + ' / ' + S.hPat + ' h')}${fig('Réputation', n0(S.rep) + ' / 100')}</div>
+  <div class="card"><b class="acc">Le conseiller :</b> ${esc(advice())}</div>
+  ${alerts.length ? '<h3>Alertes</h3><ul class="log">' + alerts.slice(0, 8).map(a => `<li>${esc(a)}</li>`).join('') + '</ul>' : ''}
+  <h3>Objectifs</h3><ul class="ach">${ACH.map(([k, t]) => `<li class="${S.ach[k] != null ? 'ok' : ''}">${S.ach[k] != null ? '[x]' : '[ ]'} ${esc(t)}</li>`).join('')}</ul>
+  <h3>Journal</h3><ul class="log">${S.log.slice(-14).reverse().map(l => `<li><time>${fmtD(l.d)}</time>${esc(l.t)}</li>`).join('')}</ul>`;
+}
+function siteRow(s) {
+  const v = validStock(s), e = expDaily(s);
+  return `<div class="item"><b>${esc(s.nom)}</b> <span class="mut">${esc(TYPES[s.type].nom)}</span><br>
+  Frigo ${v}/${s.cap} · ${n1(e)} pots/j · satisfaction ${n0(s.sat)}${barH(s.cap ? v / s.cap : 0, v ? '' : 'r')}${b('voir', s.id, 'Fiche', 'sm')}</div>`;
+}
+function pVentes() {
+  const u = unitCost(S.hubs[0]), ht = S.tvaOn ? S.price / (1 + P.tva) : S.price, net = ht * (1 - S.comm / 100) - S.price * P.card;
+  const act = actives(), others = S.sites.filter(s => s.city === S.city && s.st !== 'actif' && s.st !== 'parti');
+  return `<h2>Prix et points de vente</h2>
+  <label for="price">Prix public du pot de 2 œufs : <b id="lprice">${eur2(S.price)}</b></label>
+  <input type="range" id="price" min="1.5" max="4" step="0.1" value="${S.price}" data-s="price">
+  <p class="mut">Barres protéinées en salle : 1,90 à 3,10 €. Net encaissé par pot : <b>${eur2(net)}</b> (commission ${S.comm} %, carte 3 %${S.tvaOn ? ', TVA 10 %' : ''}). Coût variable au labo : <b>${eur2(u.tot)}</b>.</p>
+  <label for="comm">Commission proposée aux nouvelles salles : <b id="lcomm">${S.comm} %</b></label>
+  <input type="range" id="comm" min="10" max="30" step="1" value="${S.comm}" data-s="comm">
+  <h3>Vos frigos (${act.length})</h3><div class="list">${act.length ? act.map(siteRow).join('') : '<p>Aucun frigo pour l’instant.</p>'}</div>
+  <h3>Salles de ${esc(cityOf(S.city).nom)} à démarcher</h3><div class="list">${others.map(s => `<div class="item"><b>${esc(s.nom)}</b> <span class="mut">${esc(TYPES[s.type].nom)} · ${n0(s.mem)} adhérents · ${{libre: 'libre', attente: 'réponse le ' + fmtD(s.when), refus: 'refus, retenter le ' + fmtD(s.when), ferme: 'fermée (distributeurs maison)'}[s.st] || ''}</span> ${s.st === 'libre' ? b('voir', s.id, 'Démarcher', 'sm go') : ''}</div>`).join('') || '<p>Ouvrez une ville dans la carte.</p>'}</div>`;
+}
+function pSite(s) {
+  const T = TYPES[s.type], e = expDaily(s), h = hubOf(s.city), D = dlc();
+  const tr = TRAITS[s.mas.trait];
+  let x = `<h2>${esc(s.nom)}</h2><p class="mut">${esc(T.nom)} · ${esc(s.quart)}, ${esc(cityOf(s.city).nom)}</p>
+  <p>Mascotte : <b class="acc">${esc(s.mas.nom)}</b>, ${esc(tr.nom)} (${esc(tr.txt)}).</p>
+  <div class="figs">${fig(s.type === 'ent' ? 'Salariés' : 'Adhérents', n0(s.mem))}${fig('Passages par jour', '~' + n0(passages(s, null, monthOf(S.day))))}${fig('Ventes possibles', n1(e) + ' pots/j')}${fig('Besoin par semaine', n0(e * 7) + ' pots')}${fig('Soit en œufs', n0(e * 7 * P.eggsPot * (1 + P.casse)) + ' œufs')}${fig('Frigo conseillé', n0(Math.min(60, Math.max(20, e * 7 * 0.6))) + ' pots')}</div>`;
+  if (s.st === 'actif') {
+    const v = validStock(s), old = sum(s.stock) - v, p = s.prev;
+    const cost = unitCost(h || S.hubs[0]).tot * s.soldM + (s.fr === 'loc' ? rentNow() : s.fr === 'achat' ? P.frPlat : 0) * (dateOf(S.day).getDate() / 30);
+    x += `<h3>Votre frigo</h3><p>${{loc: 'Frigo connecté loué (' + rentNow() + ' €/mois)', achat: 'Frigo connecté à vous (30 €/mois de plateforme)', place: 'Place louée dans le frigo de la salle'}[s.fr]} · commission ${s.comm} %${s.type === 'ent' ? ' · abonnement ' + eur(s.sub) + '/mois' + (s.subv ? ', pot subventionné ' + eur2(s.subv) : '') : ''}</p>
+    <p>Stock : <b>${v}</b> / ${s.cap} pots frais${old ? `, <span class="neg">${old} périmés</span>` : ''} (DLC ${D} jours).</p>${barH(v / s.cap, v ? '' : 'r')}
+    <p>Satisfaction de la salle : <b>${n0(s.sat)}</b> / 100</p>${barH(s.sat / 100, s.sat < 30 ? 'r' : 'g')}
+    <p>Bouche-à-oreille : <b>×${n1(s.hab || 1)}</b> sur les ventes <span class="mut">(monte chaque jour sans rupture, baisse à chaque frigo vide ou pot périmé ; de ×0,6 à ×1,5)</span></p>${barH(((s.hab || 1) - 0.6) / 0.9, (s.hab || 1) < 0.85 ? 'r' : 'g')}
+    <p>Ce mois : ${n0(s.soldM)} vendus, <span class="${s.lostM ? 'neg' : ''}">${n0(s.lostM)} ventes ratées</span>, ${n0(s.expM)} jetés. Marge sur coûts directs ≈ <b class="${sgn(s.netM - cost)}">${eur(s.netM - cost)}</b>.</p>
+    ${p ? `<p class="mut">Mois dernier : ${n0(p.sold)} vendus, ${n0(p.lost)} ratés, ${n0(p.exp)} jetés.</p>` : ''}
+    <div class="row">${b('scene', s.id, 'Voir la salle', 'go')}${b('express', s.id, 'Livraison express')}${b('degust', s.id, 'Dégustation (20 pots)')}${s.fr === 'loc' ? b('racheter', s.id, 'Racheter le frigo (' + eur(P.frBuy) + ')') : ''}${b('retirer', s.id, 'Retirer le frigo')}</div>`;
+  } else if (s.st === 'libre') {
+    const fr = UI.fr || (T.place ? 'place' : 'loc'), comm = UI.comm || S.comm, p = chance(s, comm, fr);
+    x += `<h3>Démarcher la salle</h3>
+    <label for="dcomm">Commission offerte : <b id="ldcomm">${comm} %</b></label><input type="range" id="dcomm" min="10" max="30" step="1" value="${comm}" data-s="dcomm">
+    <div class="row" role="group" aria-label="Type de frigo">${b('fr', 'loc', 'Louer un frigo (' + rentNow(actives().filter(x => x.fr === 'loc').length + 1) + ' €/mois)', fr === 'loc' ? 'go' : '')}${b('fr', 'achat', S.frigos ? 'Reprendre un de vos frigos' : 'Acheter (' + eur(P.frBuy) + ')', fr === 'achat' ? 'go' : '')}${T.place ? b('fr', 'place', 'Place dans leur frigo (+7 %)', fr === 'place' ? 'go' : '') : ''}</div>
+    <p>Chance d’accord estimée : <b class="acc">${n0(p * 100)} %</b>. Rendez-vous : 2 h de votre temps.${T.delai ? ' Une chaîne répond en deux semaines.' : ''}</p>
+    ${b('demarcher', s.id + '|' + comm + '|' + fr, 'Démarcher ' + esc(s.mas.nom.split(' ')[0]) + ' et son gérant', 'go', !hubOf(s.city))}${hubOf(s.city) ? '' : '<p class="neg">Ouvrez d’abord une antenne dans cette ville.</p>'}`;
+  } else x += `<p class="card">${{attente: 'Réponse attendue vers le ' + fmtD(s.when) + ' (chance ' + n0(s.p * 100) + ' %).', refus: 'La salle a refusé. Nouvelle tentative possible le ' + fmtD(s.when) + '.', ferme: 'Chaîne low-cost avec ses propres distributeurs et sa marque de barres : fermée aux frigos tiers.', parti: 'Ce site ne travaille plus avec vous.'}[s.st]}</p>`;
+  return x + `<div class="row">${b('scene', s.id, 'Voir la salle', 'sm')}${b('close', '', 'Fermer la fiche', 'sm')}</div>`;
+}
+function pProd() {
+  const h = curHub(), c = cityOf(h.city), u = unitCost(h), cap = capOf(h);
+  return `<h2>Production à ${esc(c.nom)}</h2>${hubSel()}
+  <div class="row" role="group" aria-label="Modèle">${b('model', h.city + '|A', 'Fabrication maison', h.model === 'A' ? 'go' : '')}${b('model', h.city + '|B', 'Négoce (œufs déjà écalés)', h.model === 'B' ? 'go' : '')}${isMain(h) ? '' : b('model', h.city + '|C', 'Pots du labo agréé du siège', h.model === 'C' ? 'go' : '', S.done.agr !== true)}</div>
+  <p class="mut">${{A: 'Vous cuisez, écalez et mettez en pot les œufs coquille.', B: 'Vous achetez des œufs durs écalés industriels (0,50 €/œuf) et ne faites que la mise en pot.', C: 'Le labo agréé du siège fabrique les pots (écaleuse, sans location de cuisine) et un transporteur frigorifique les livre les jours cochés (0,10 € par pot).'}[h.model]}${isMain(h) || S.done.agr === true ? '' : ' Avec l’agrément CE, le siège pourra fabriquer les pots de cette antenne.'}</p>
+  <h3>Jours de production</h3><div class="days">${JOURS.map((j, i) => b('day', h.city + '|' + i, j, h.days[i] ? 'go' : '')).join('')}</div>
+  <div class="row">${b('auto', h.city, h.auto ? 'Quantité automatique (prévisions)' : 'Quantité manuelle', h.auto ? 'go' : '')}</div>
+  ${h.auto ? '' : `<label for="qty">Pots par séance : <b id="lqty">${h.qty}</b></label><input type="range" id="qty" min="0" max="1200" step="10" value="${h.qty}" data-s="qty">`}
+  <p>${esc(h.note || '')}</p>
+  <h3>Coût de revient d’un pot</h3>
+  <table><tr><td>Œufs (2 + 5 % de casse)</td><td>${eur2(u.eggs)}</td></tr><tr><td>Pot, couvercle, étiquette</td><td>${eur2(u.pack)}</td></tr><tr><td>${h.model === 'C' ? 'Cuisine (labo agréé)' : 'Cuisine louée (' + u.cad + ' pots/h)'}</td><td>${eur2(u.lab)}</td></tr>${u.mo ? `<tr><td>${h.model === 'C' ? 'Équipe du siège et transport' : 'Main-d’œuvre de l’antenne'}</td><td>${eur2(u.mo)}</td></tr>` : ''}<tr><td><b>Total variable</b></td><td><b>${eur2(u.tot)}</b></td></tr></table>
+  <p class="mut">Plus 1 h fixe par séance (cuisson, nettoyage, traçabilité). L’étude visait moins de 1 € par pot.</p>
+  <h3>Équipement</h3>
+  <p>${h.ecal ? 'Écaleuse installée : 120 pots/h.' : 'Écalage à la main : 50 pots/h.'} ${h.ecal ? '' : b('ecal', h.city, 'Acheter une écaleuse (' + eur(P.ecalPrix) + ')')}</p>
+  <h3>Stockage froid</h3><p>${n0(usedOf(h))} / ${n0(cap)} œufs (un pot compte pour deux).</p>${barH(usedOf(h) / cap, usedOf(h) / cap > 0.9 ? 'r' : '')}
+  <div class="row">${Object.entries(STOCKS).map(([k, t]) => b('sto', h.city + '|' + k, t.nom + (t.prix && !h.own[k] ? ' (' + eur(t.prix) + ')' : t.mois ? ' (' + t.mois + ' €/mois)' : ''), h.sto === k ? 'go' : 'sm')).join('')}</div>
+  <p>Au labo : ${n0(sum(h.shell))} œufs coquille, ${n0(sum(h.neg))} œufs écalés, <b>${n0(sum(h.pots))} pots</b> prêts.</p>
+  <h3>Vos heures</h3>
+  <label for="hpat">Temps que vous y consacrez : <b id="lhpat">${S.hPat} h/mois</b></label><input type="range" id="hpat" min="0" max="160" step="5" value="${S.hPat}" data-s="hPat">
+  ${S.hPat > 80 ? '<p class="acc">Au-delà de 80 h par mois, vous avez quitté votre emploi : le résultat de l’entreprise devient votre seul revenu.</p>' : S.hPat > 40 ? '<p class="neg">Au-delà de 40 h par mois, c’est difficile à tenir avec un emploi à temps plein.</p>' : ''}
+  <div class="row">${b('renfort', '', S.renfort ? 'Renfort payé 15 €/h : oui' : 'Renfort payé : non', S.renfort ? 'go' : '')}</div>
+  <p class="mut">Ce mois : ${n1(S.patUsed)} h de votre temps. Antennes hors siège : toutes les heures sont payées.</p>`;
+}
+function pAppro() {
+  const h = curHub(), c = cityOf(h.city);
+  const list = FARMS.map(f => ({f, d: kmBetween(f, c)})).sort((a, z) => a.d - z.d);
+  return `<h2>Poulaillers et œufs pour ${esc(c.nom)}</h2>${hubSel()}
+  <p>Cours de l’œuf : <b class="${S.idx > 1.1 ? 'neg' : ''}">${n0(S.idx * 100)}</b> (100 = normal)${S.ev.grippe > S.day ? ', grippe aviaire en cours' : ''}.</p>
+  <h3>Commandes hebdomadaires aux fermes</h3><p class="mut">Livrées chaque lundi. Au-delà de 150 km, transport facturé.</p>
+  <div class="list">${list.map(({f, d}) => { const q = (S.contracts.find(x => x.farm === f.id && x.hub === h.city) || {q: 0}).q; return `<div class="item"><b>${esc(f.nom)}</b> <span class="mut">${esc(f.lab)} · ${n0(d)} km · ${eur2(farmPrice(f, h))}/œuf · minimum ${f.min}/sem.</span>
+  <div class="row">${b('cq', f.id + '|' + h.city + '|' + Math.max(0, q - (q > f.min ? 120 : q)), '−', 'sm')}<b>${n0(q)} œufs/sem.</b>${b('cq', f.id + '|' + h.city + '|' + (q ? q + 120 : f.min), '+', 'sm')}${q ? '<span class="mut">' + eur(q * farmPrice(f, h)) + '/sem.</span>' : ''}</div></div>`; }).join('')}</div>
+  ${h.model === 'B' ? `<h3>Grossiste (œufs durs écalés)</h3><div class="row">${b('negq', h.city + '|' + Math.max(0, h.negQ - 150), '−', 'sm')}<b>${n0(h.negQ)} œufs/sem.</b>${b('negq', h.city + '|' + (h.negQ + 150), '+', 'sm')}</div><p class="mut">Seaux de 150 œufs en saumure, conservation 35 jours.</p>` : ''}
+  <h3>Vos poulaillers</h3>
+  ${h.hens.length ? h.hens.map((x, i) => `<div class="item">Poulailler ${i + 1} : <b>${x.n} poules</b>, ${x.a} jours, ponte ${n0(layRate(x.a) * 100)} % (~${n0(x.n * layRate(x.a))} œufs/j) ${x.a > 380 ? b('reformer', h.city + '|' + i, 'Renouveler le troupeau', 'sm') : ''}</div>`).join('') : '<p>Aucun pour l’instant.</p>'}
+  <p class="mut">Poulailler mobile de 250 poules plein air : ${eur(P.poulPrix)} + poulettes ${eur(P.poules * P.poulette)}. Aliment ~0,05 €/poule/jour, 30 min de soins par jour. Œuf de revient ≈ 0,10 €, mais gare à la grippe aviaire.</p>
+  ${b('poulailler', h.city, 'Installer un poulailler (' + eur(P.poulPrix + P.poules * P.poulette) + ')', 'go')}`;
+}
+function pLogi() {
+  const h = curHub(), c = cityOf(h.city), l = h.last;
+  return `<h2>Logistique à ${esc(c.nom)}</h2>${hubSel()}
+  <h3>Véhicule</h3><div class="list">${Object.entries(VEH).map(([k, v]) => `<div class="item"><b>${esc(v.nom)}</b> <span class="mut">${v.cap} pots · ${eur2(v.km)}/km${v.mois ? ' · ' + v.mois + ' €/mois' : ''}${v.prix && !h.own[k] ? ' · achat ' + eur(v.prix) : ''}${v.froid ? ' · fragile l’été' : ''}</span> ${h.veh === k ? '<b class="acc">en service</b>' : b('veh', h.city + '|' + k, 'Choisir', 'sm')}</div>`).join('')}</div>
+  <h3>Jours de tournée</h3><div class="days">${JOURS.map((j, i) => b('dday', h.city + '|' + i, j, h.dd[i] ? 'go' : '')).join('')}</div>
+  <div class="row">${b('pol', h.city + '|juste', 'Réassort au plus juste', h.pol === 'juste' ? 'go' : '')}${b('pol', h.city + '|plein', 'Remplir les frigos', h.pol === 'plein' ? 'go' : '')}</div>
+  <p class="mut">Au plus juste : ventes prévues jusqu’à la prochaine tournée, plus une marge de sécurité. Remplir : moins de ruptures, plus de périmés.</p>
+  <h3>Dernière tournée</h3>${l ? `<p>${fmtD(l.d)} : ${l.stops} arrêts, ${n0(l.km)} km, ${n1(l.h)} h, ${l.pots} pots livrés, <span class="${l.exp ? 'neg' : ''}">${l.exp} périmés repris</span>.</p>` : '<p>Pas encore de tournée.</p>'}
+  <p>Ce mois : ${n0(h.kmM)} km.</p>`;
+}
+function pCmd() {
+  const off = S.orders.filter(o => o.st === 'offre'), cur = S.orders.filter(o => o.st === 'encours'), old = S.orders.filter(o => !['offre', 'encours'].includes(o.st)).slice(-8).reverse();
+  const desc = o => o.kind === 'event' ? `Stand tenu par vous (vente directe) : ${o.q} pots à ${eur2(o.unit)}, à livrer le ${fmtD(o.due)}.`
+    : o.kind === 'ent' ? `Frigo santé pour ${o.mem} salariés : abonnement ${eur(o.sub)}/mois${o.subv ? ', l’entreprise subventionne ' + eur2(o.subv) + ' par pot' : ''}. Vous restez le vendeur.`
+    : o.kind === 'cantine' ? `${n0(o.q)} œufs durs écalés en seaux par mois pendant ${o.mois} mois, ${eur2(o.unit)}/œuf, payés à 30 jours.`
+    : o.kind === 'gros' ? `${n0(o.q)} pots par mois pendant ${o.mois} mois à ${eur2(o.unit)}, payés à 30 jours.`
+    : `${o.ids.length} clubs à équiper d’un coup, commission ${o.comm} %.`;
+  const pr = S.prosp || {};
+  return `<h2>Commandes</h2>
+  <div class="card"><b>Prospecter les entreprises</b><p class="mut">Quatre rendez-vous (4 h de votre temps) pour placer un frigo santé payé par l’employeur : abonnement de 150 à 300 €/mois, la seule piste jugée prometteuse par l’étude. Une fois par semaine et par ville.</p><div class="row">${S.hubs.map(h => b('prospect', h.city, cityOf(h.city).nom + (pr[h.city] > S.day ? ' (le ' + fmtD(pr[h.city]) + ')' : ''), 'sm', pr[h.city] > S.day)).join('')}</div></div>
+  <h3>Offres reçues (${off.length})</h3>
+  ${off.map(o => `<div class="card"><b>${esc(o.titre)}</b><p>${esc(desc(o))}</p><p class="mut">Réponse avant le ${fmtD(o.exp)}.</p><div class="row">${b('accept', o.id, 'Accepter', 'go')}${b('refuse', o.id, 'Refuser')}</div></div>`).join('') || '<p>Aucune offre. Elles arrivent avec la réputation (stands dès 25, entreprises dès 35, cantines et grossistes avec l’agrément CE, chaînes avec deux villes).</p>'}
+  <h3>En cours</h3>${cur.map(o => `<div class="item"><b>${esc(o.titre)}</b><br>${esc(desc(o))}${o.mois ? ' Reste ' + o.mois + ' mois.' : ''}</div>`).join('') || '<p>Rien en cours.</p>'}
+  <h3>Historique</h3><ul class="log">${old.map(o => `<li>${esc(o.titre)} : ${{fait: 'fait', rate: 'raté', refuse: 'refusé', expire: 'expiré'}[o.st]}</li>`).join('') || '<li>Vide.</li>'}</ul>`;
+}
+function pFin() {
+  const H = S.hist.slice(-12), mx = Math.max(1, ...H.map(h => Math.abs(h.res))), m = S.m;
+  const rows = COSTS.filter(([k]) => m[k] > 0.5);
+  const bank = S.loans.reduce((t, L) => t + L.left, 0);
+  return `<h2>Finances</h2><div class="figs">${fig('Chiffre d’affaires du mois', eur(m.ca))}${fig('Charges du mois', eur(m.ca - resOf(m)))}${fig('Résultat du mois', eur(resOf(m)), sgn(resOf(m)))}${fig('Investi ce mois', eur(m.invest))}</div>
+  <h3>Mois en cours</h3><table><tr><td>Chiffre d’affaires HT</td><td>${eur(m.ca)}</td></tr>${rows.map(([k, l]) => `<tr><td>${esc(l)}</td><td>−${eur(m[k])}</td></tr>`).join('')}<tr><td><b>Résultat</b></td><td><b class="${sgn(resOf(m))}">${eur(resOf(m))}</b></td></tr></table>
+  <p class="mut">${n0(m.sold)} pots vendus, ${n0(m.lost)} ventes ratées, ${n0(m.exp)} pots jetés.</p>
+  <h3>Par ville (${S.hubs[0].pm ? 'mois dernier' : 'mois en cours'})</h3>
+  <div class="scroll"><table><tr><th>Ville</th><th>CA</th><th>Charges directes</th><th>Contribution</th></tr>${S.hubs.map(h => { const x = h.pm || h.m || emptyM(); return `<tr><td>${esc(cityOf(h.city).nom)}</td><td>${eur(x.ca)}</td><td>${eur(x.ca - resOf(x))}</td><td class="${sgn(resOf(x))}">${eur(resOf(x))}</td></tr>`; }).join('')}</table></div>
+  <p class="mut">Contribution = ce que la ville rapporte avant les frais du siège (assurance, comptable, banque), les intérêts et l’impôt.</p>
+  <h3>Résultat des 12 derniers mois</h3>${H.length ? `<div class="chart">${H.map(h => `<div class="${h.res < 0 ? 'n' : ''}" style="height:${Math.max(2, Math.abs(h.res) / mx * 100)}%" title="${esc(h.mois)} : ${esc(eur(h.res))}"></div>`).join('')}</div><div class="scroll"><table><tr><th>Mois</th><th>CA</th><th>Résultat</th><th>Trésorerie</th></tr>${H.slice().reverse().map(h => `<tr><td>${esc(h.mois)}</td><td>${eur(h.ca)}</td><td class="${sgn(h.res)}">${eur(h.res)}</td><td>${eur(h.cash)}</td></tr>`).join('')}</table></div>` : '<p>Premier bilan à la fin du mois.</p>'}
+  <h3>Seuils de l’année (CA ${eur(S.yCA)})</h3>
+  <p>Franchise de TVA : 85 000 € (perdue au-delà de 93 500 €)</p>${barH(S.yCA / P.fr2, S.yCA > P.fr1 ? 'r' : '')}
+  <p>Plafond de la micro-entreprise : 203 100 €</p>${barH(S.yCA / P.microCap)}
+  <p>Statut : <b>${S.statut === 'micro' ? 'micro-entreprise (cotisations 12,3 % du CA + 0,3 %)' : 'SASU (impôt sur le bénéfice)'}</b>. TVA : <b>${S.tvaOn ? '10 % reversée' : 'franchise en base'}</b>.</p>
+  <h3>Financement</h3><p>Dettes : <b>${eur(bank)}</b>${S.loans.length ? ' (' + S.loans.map(L => (L.k === 'banque' ? 'banque ' : 'honneur ') + eur2(L.mens) + '/mois').join(', ') + ')' : ''}. Découvert autorisé : 3 000 €.</p>
+  <div class="row">${[5000, 10000, 20000, 50000].map(x => b('pret', x, 'Emprunter ' + eur(x), 'sm')).join('')}${S.honneur ? '' : b('honneur', '', 'Prêt d’honneur 0 %', 'sm')}</div>
+  <p class="mut">Banque : 5 % sur 5 ans, jusqu’à ${eur(loanCap())} en tout (4 fois le résultat des 12 derniers mois, 30 000 € au moins). Prêt d’honneur : 0 %, au plus 6 000 € et au plus le prêt bancaire, entreprise de moins de 3 ans.</p>`;
+}
+function pDem() {
+  return `<h2>Démarches et réglementation</h2><p class="mut">Les quatre premières sont obligatoires pour vendre.</p><div class="list">${DEM.map(d => {
+    const ok = S.done[d.k] === true, wait = d.k === 'agr' && S.agrAt != null;
+    return `<div class="item"><b>${esc(d.nom)}</b>${d.ob ? ' <span class="acc">obligatoire</span>' : ''}<br><span class="mut">${esc(d.txt)}</span><div class="row">${ok ? '<b class="pos">Fait</b>' : wait ? '<b class="acc">Réponse le ' + fmtD(S.agrAt) + '</b>' : b('dem', d.k, d.prix ? 'Faire (' + eur(d.prix) + ')' : 'Faire (gratuit)', 'sm go')}</div></div>`;
+  }).join('')}</div>`;
+}
+function pPartie() {
+  return `<h2>Partie</h2>
+  <div class="row">${b('sound', '', S.sound ? 'Son : oui' : 'Son : non', S.sound ? 'go' : '')}</div>
+  <h3>Sauvegarde</h3><p class="mut">Rien n’est gardé dans le navigateur : copiez ce code et collez-le plus tard pour reprendre.</p>
+  <div class="row">${b('savecode', '', 'Afficher le code de sauvegarde', 'go')}${b('copy', '', 'Copier')}</div>
+  ${UI.code && UI.paste == null ? `<p class="mut">Code du ${fmtD(UI.codeDay)} (${Math.ceil(UI.code.length / 1024)} Ko).</p>` : ''}
+  <textarea id="save" data-s="paste" aria-label="Code de sauvegarde" placeholder="Collez ici un code de sauvegarde">${esc(UI.paste != null ? UI.paste : (UI.code || ''))}</textarea>
+  <div class="row">${b('load', '', 'Charger le code collé')}<label class="btn" for="file">Ouvrir un fichier<input type="file" id="file" accept=".txt,.json" hidden></label></div>
+  <h3>Nouvelle partie</h3><div class="row">${b('newgame', '1', 'Départ rapide', 'go')}${b('newgame', '0', 'Tout faire soi-même')}</div>
+  <h3>D’où viennent les chiffres</h3>
+  <p class="mut">Prix du pot (2,50 €), commission des salles (15 %), frais de carte (3 %), frigo connecté (175 €/mois, fourchette de 100 à 250 €, ou 5 000 € à l’achat), œuf plein air (0,30 €), pot et étiquette (0,33 €), cadence (50 pots/h, 120 avec écaleuse), cuisine louée (30 €/h), DLC sous 5 jours, cotisations micro (12,3 %), franchise de TVA (85 000 / 93 500 €), TVA de 10 % en distributeur, agrément CE (50 000 €, 6 mois), abonnements d’entreprise et cantines : repris d’une étude de rentabilité d’octobre 2026 (valeurs médianes). Tarif flotte des frigos loués (140 € dès 10, 110 € dès 25), bouche-à-oreille, élasticité au prix, poulaillers, véhicules, saisonnalité, événements et réactions des salles : hypothèses du jeu.</p>`;
+}
+function panelHTML() {
+  const sel = S.sel;
+  if (sel && sel.k === 'site' && siteOf(sel.id)) return pSite(siteOf(sel.id));
+  if (sel && sel.k === 'farm') {
+    const f = farmOf(sel.id), h = curHub();
+    return `<h2>${esc(f.nom)}</h2><p>${esc(f.lab)} · ${eur2(f.prix)} l’œuf au cours normal · minimum ${f.min} œufs/sem.</p><div class="list">${S.hubs.map(hh => { const q = (S.contracts.find(x => x.farm === f.id && x.hub === hh.city) || {q: 0}).q; return `<div class="item">Vers ${esc(cityOf(hh.city).nom)} (${n0(kmBetween(f, cityOf(hh.city)))} km, ${eur2(farmPrice(f, hh))}/œuf) <div class="row">${b('cq', f.id + '|' + hh.city + '|' + Math.max(0, q - (q > f.min ? 120 : q)), '−', 'sm')}<b>${n0(q)} œufs/sem.</b>${b('cq', f.id + '|' + hh.city + '|' + (q ? q + 120 : f.min), '+', 'sm')}</div></div>`; }).join('')}</div>${h ? '' : ''}<div class="row">${b('close', '', 'Fermer', 'sm')}</div>`;
+  }
+  if (sel && sel.k === 'city') {
+    const c = cityOf(sel.id), h = hubOf(c.id), ss = S.sites.filter(s => s.city === c.id && s.type !== 'ent');
+    const cnt = k => ss.filter(s => s.type === k).length, here = S.view === 'city' && S.city === c.id;
+    const parts = [['indep', 'salle indépendante', 'salles indépendantes'], ['chaine', 'club de chaîne', 'clubs de chaîne'], ['cross', 'box de cross-training', 'box de cross-training'], ['grimpe', 'salle d’escalade', 'salles d’escalade'], ['low', 'low-cost (fermée aux frigos tiers)', 'low-cost (fermées aux frigos tiers)']]
+      .map(([k, one, many]) => [cnt(k), one, many]).filter(([n]) => n > 0).map(([n, one, many]) => n + ' ' + (n > 1 ? many : one));
+    return `<h2>${esc(c.nom)}</h2><p>${ss.length} salles repérées : ${parts.join(', ')}.</p>
+    ${h ? (here ? '<p class="mut">Cliquez une salle sur le plan pour voir ses besoins.</p>' : b('city', c.id, 'Voir la ville', 'go')) : `<p>Une antenne : ${eur(P.hubPrix)} pour démarrer, ${P.hubMois} €/mois, cuisine partagée sur place et heures payées ${P.heure} €/h.</p><div class="row">${b('antenne', c.id, 'Ouvrir une antenne', 'go')}${here ? '' : b('city', c.id, 'Regarder les salles')}</div>`}<div class="row">${b('close', '', 'Fermer', 'sm')}</div>`;
+  }
+  return {bureau: pBureau, ventes: pVentes, prod: pProd, appro: pAppro, logi: pLogi, cmd: pCmd, fin: pFin, dem: pDem, partie: pPartie}[UI.tab]();
+}
+// ===== Interface, boucle et démarrage =====
+const $ = id => document.getElementById(id);
+const DAYMS = [0, 3000, 1500, 700, 250];
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function dec(raw) {
+  raw = String(raw || '').trim(); if (!raw) throw new Error('vide');
+  const o = raw[0] === '{' ? JSON.parse(raw) : JSON.parse(decodeURIComponent(escape(atob(raw.replace(/\s+/g, '')))));
+  if (!o || o.v !== 1 || !Array.isArray(o.sites) || !Array.isArray(o.hubs)) throw new Error('format');
+  return o;
+}
+// Code de sauvegarde compressé avec le gzip intégré au navigateur (préfixe CF2:) ; sinon, l'ancien format
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+async function encZ(o) {
+  if (typeof CompressionStream === 'undefined') return enc(o);
+  const buf = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  return 'CF2:' + b64(new Uint8Array(buf));
+}
+async function decZ(raw) {
+  raw = String(raw || '').trim();
+  if (!raw.startsWith('CF2:')) return dec(raw);
+  if (typeof DecompressionStream === 'undefined') throw new Error('navigateur trop ancien');
+  const bin = atob(raw.slice(4).replace(/\s+/g, '')), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return dec(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+const UA = {
+  voir(id) { const s = siteOf(+id); if (!s) return; S.sel = {k: 'site', id: s.id}; S.city = s.city; if (S.view === 'france') S.view = 'city'; UI.fr = null; UI.comm = null; },
+  scene(id) { const s = siteOf(+id); if (!s) return; S.sel = {k: 'site', id: s.id}; S.city = s.city; S.view = 'gym'; },
+  close() { S.sel = null; if (S.view === 'gym') S.view = 'city'; },
+  fr(k) { UI.fr = k; },
+  city(id) { S.view = 'city'; S.city = id; S.sel = null; },
+  sound() { S.sound = !S.sound; if (S.sound) beep(660, 0.08); },
+  savecode() { UI.paste = null; encZ(S).then(c => { UI.code = c; UI.codeDay = S.day; render(true); }); },
+  copy() {
+    const go = t => {
+      UI.paste = null; const ta = $('save'); if (ta) ta.value = t;
+      const manual = () => { if (ta) { ta.focus(); ta.select(); } toast('Sélectionnez le code puis copiez-le.', true); };
+      try { navigator.clipboard.writeText(t).then(() => toast('Code copié (' + Math.ceil(t.length / 1024) + ' Ko).'), manual); } catch (e) { manual(); }
+    };
+    if (UI.code && UI.codeDay === S.day) go(UI.code); else encZ(S).then(c => { UI.code = c; UI.codeDay = S.day; go(c); });
+  },
+  load() {
+    const t = $('save') ? $('save').value : (UI.paste || '');
+    decZ(t).then(o => { S = o; SC.id = null; UI.code = ''; UI.paste = null; toast('Partie chargée : ' + fmtDL(S.day) + '.'); render(true); }, () => toast('Code de sauvegarde illisible.', true));
+  },
+  newgame(q) {
+    modal('Nouvelle partie', '<p>La partie en cours sera perdue si vous n’avez pas gardé son code de sauvegarde.</p>',
+      [['Recommencer', () => { S = newGame(q === '1'); SC.id = null; UI.tab = 'bureau'; UI.code = ''; UI.paste = null; intro(); }], ['Annuler', null]]);
+  },
+  cq(f, c, q) { ACT.contract(f, c, q); },
+  negq(c, q) { ACT.negQ(c, q); }
+};
+function doAct(a, x) {
+  const args = x === '' ? [] : String(x).split('|');
+  if (UA[a]) UA[a](...args); else if (ACT[a]) ACT[a](...args);
+  checkAch(); render(true);
+}
+function toast(t, w) { Q.toasts.push({t, w: !!w}); }
+let lastToast = 0;
+function pumpToasts(now) {
+  if (Q.toasts.length > 6) Q.toasts.splice(0, Q.toasts.length - 6);
+  if (!Q.toasts.length || now - lastToast < 450) return;
+  lastToast = now;
+  const m = Q.toasts.shift(), box = $('toast'), d = document.createElement('div');
+  d.textContent = m.t; if (m.w) d.className = 'w';
+  box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => d.remove(), 4500);
+}
+function modal(title, html, btns) {
+  UI.modal = true;
+  const mb = $('mbox');
+  mb.innerHTML = `<h2>${esc(title)}</h2>${html}<div class="row">${btns.map((x, i) => `<button class="btn ${i ? '' : 'go'}" data-m="${i}">${esc(x[0])}</button>`).join('')}</div>`;
+  $('modal').hidden = false;
+  mb.querySelectorAll('[data-m]').forEach(bt => bt.onclick = () => { $('modal').hidden = true; UI.modal = false; const f = btns[+bt.dataset.m][1]; if (f) f(); render(true); });
+  const f = mb.querySelector('button'); if (f) f.focus();
+}
+function intro() {
+  S.intro = false;
+  modal('Janvier 2027 : à vous de jouer',
+    `<p>Vous lancez une petite entreprise d’œufs durs prêts à manger (pots de 2 œufs), vendus dans des frigos connectés installés en salle de sport.</p>
+    <p>${S.quick ? 'Gros Bébert, de la salle ' + esc(S.sites[0].nom) + ' à Bordeaux, a déjà son frigo. Les démarches sont faites, un poulailler du Médoc vous livre 240 œufs par semaine.' : 'Tout est à faire : démarches, fournisseurs, première salle. Gros Bébert vous attend à la salle ' + esc(S.sites[0].nom) + '.'}</p>
+    <p>Réglez le prix, la production, les tournées et les commandes, démarchez d’autres salles, ouvrez des antennes dans toute la France.</p>
+    <p class="mut">Attention : à 2,50 € le pot et 4 pots par jour et par salle, l’étude d’octobre 2026 concluait qu’on perd de l’argent. Trouvez les leviers.</p>`,
+    [['C’est parti', null]]);
+}
+function panelBusy() { const a = document.activeElement; return UI.hold || (a && $('panel').contains(a) && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA')); }
+function render(force) {
+  const now = performance.now();
+  if (!force && (panelBusy() || now - UI.last < 250)) return;
+  UI.last = now; Q.dirty = false;
+  const p = $('panel'), fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
+  p.innerHTML = panelHTML();
+  if (fk) { const el = [...p.querySelectorAll('[data-f]')].find(e => e.dataset.f === fk); if (el) el.focus(); }
+  const off = S.orders.filter(o => o.st === 'offre').length;
+  document.querySelectorAll('#tabs button').forEach(bt => {
+    bt.setAttribute('aria-selected', String(!S.sel && bt.dataset.tab === UI.tab));
+    if (bt.dataset.tab === 'cmd') bt.innerHTML = 'Commandes' + (off ? `<sup>${off}</sup>` : '');
+  });
+  const c = cityOf(S.city), s = S.sel && S.sel.k === 'site' ? siteOf(S.sel.id) : null;
+  const cr = [`<button data-v="france" aria-current="${S.view === 'france'}">France</button>`];
+  if (S.view !== 'france') cr.push(`<button data-v="city" aria-current="${S.view === 'city'}">${esc(c.nom)}</button>`);
+  if (S.view === 'gym' && s) cr.push(`<button data-v="gym" aria-current="true">${esc(s.nom)}</button>`);
+  if (S.view === 'city' && s) cr.push(`<button data-v="gym">Entrer dans la salle</button>`);
+  cr.push(`<span>${S.view === 'france' ? 'Cliquez une ville ou une ferme' : S.view === 'city' ? 'Cliquez une salle' : 'Cliquez le frigo'}</span>`);
+  $('crumbs').innerHTML = cr.join('');
+  head();
+}
+function head() {
+  $('date').textContent = fmtDL(S.day);
+  const kc = $('kCash'), kr = $('kRes'), res = resOf(S.m);
+  kc.textContent = eur(S.cash); kc.className = S.cash < 0 ? 'neg' : '';
+  kr.textContent = eur(res); kr.className = res < 0 ? 'neg' : '';
+  $('kRep').textContent = n0(S.rep);
+  document.querySelectorAll('#speed button').forEach(bt => bt.setAttribute('aria-pressed', String(+bt.dataset.sp === S.speed)));
+}
+let lastT = 0, acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000 || 0); lastT = now;
+  if (!S.over && S.speed > 0 && !UI.modal) {
+    acc += dt * 1000; const L = DAYMS[S.speed];
+    if (acc >= L) { acc -= L; if (acc > L) acc = 0; simDay(); }
+    UI.frac = clamp(acc / L, 0, 1);
+  }
+  const s = S.sel && S.sel.k === 'site' ? siteOf(S.sel.id) : null;
+  if (S.view === 'gym' && s) { sceneFor(s); if (!UI.modal) sceneTick(s, dt); }
+  draw(now / 1000);
+  pumpToasts(now);
+  if (Q.dirty) render(false); else head();
+  if (!UI.modal && Q.news.length) { const n = Q.news.shift(); if (S.sound) beep(220, 0.2); modal(n.title, `<p class="mut">La Gazette de la Fonte</p><p>${esc(n.t)}</p>`, [['Reprendre', null]]); }
+  if (S.over && !UI.modal && !UI.overShown) { UI.overShown = true; modal('Faillite', `<p>Vous avez tenu jusqu’au ${esc(fmtDL(S.day))} et vendu ${n0(S.st.sold)} pots.</p>`, [['Nouvelle partie', () => { S = newGame(true); SC.id = null; UI.overShown = false; intro(); }]]); }
+  requestAnimationFrame(frame);
+}
+function toCanvas(e) {
+  const cv = $('cv'), r = cv.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H);
+  return [(e.clientX - r.left - (r.width - W * k) / 2) / k, (e.clientY - r.top - (r.height - H * k) / 2) / k];
+}
+function hitAt(x, y, minR) { let best = null, bd = 1e9; for (const h of UI.hits) { const d = Math.hypot(h.x - x, h.y - y); if (d < Math.max(h.r, minR || 0) && d < bd) { bd = d; best = h; } } return best; }
+function onCanvas(e) {
+  // zone de toucher d'au moins 44 px à l'écran, même quand le canvas est réduit (mobile)
+  const r = $('cv').getBoundingClientRect(), k = Math.min(r.width / W, r.height / H) || 1;
+  const [x, y] = toCanvas(e), h = hitAt(x, y, 22 / k);
+  if (S.view === 'gym') {
+    const s = siteOf(S.sel && S.sel.id);
+    for (const a of SC.actors) if (a.big && Math.abs(a.x - x) < 30 && y > FY - 130 && y < FY + 10 && s) { a.bub = s.mas.nom + ', ' + TRAITS[s.mas.trait].nom; a.bt = 2.5; }
+    if (h) S.sel = {k: 'site', id: h.id};
+    render(true); return;
+  }
+  if (!h) { if (S.sel) { S.sel = null; render(true); } return; }
+  if (h.k === 'city') { S.sel = {k: 'city', id: h.id}; if (hubOf(h.id)) { S.view = 'city'; S.city = h.id; } }
+  else if (h.k === 'farm') S.sel = {k: 'farm', id: h.id};
+  else if (h.k === 'site') { if (S.sel && S.sel.k === 'site' && S.sel.id === h.id) S.view = 'gym'; S.sel = {k: 'site', id: h.id}; UI.fr = null; UI.comm = null; }
+  else if (h.k === 'hub') { S.sel = null; UI.tab = 'prod'; UI.hub = Math.max(0, S.hubs.findIndex(x => x.city === S.city)); }
+  render(true);
+}
+function boot(data) {
+  try { S = data && data.v === 1 && Array.isArray(data.sites) ? data : newGame(true); } catch (e) { S = newGame(true); }
+  X = $('cv').getContext('2d');
+  UI.rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('cv').addEventListener('click', onCanvas);
+  $('cv').addEventListener('pointermove', e => { const [x, y] = toCanvas(e), h = hitAt(x, y); UI.hover = h && S.view !== 'gym' ? {k: h.k, id: h.id, x: h.x, y: h.y - 12} : null; });
+  $('cv').addEventListener('pointerleave', () => { UI.hover = null; });
+  $('speed').addEventListener('click', e => { const bt = e.target.closest('[data-sp]'); if (!bt) return; S.speed = +bt.dataset.sp; if (S.sound) beep(520, 0.03); head(); });
+  $('tabs').addEventListener('click', e => { const bt = e.target.closest('[data-tab]'); if (!bt) return; UI.tab = bt.dataset.tab; S.sel = null; if (S.view === 'gym') S.view = 'city'; render(true); $('panel').scrollTop = 0; });
+  $('crumbs').addEventListener('click', e => { const bt = e.target.closest('[data-v]'); if (!bt) return; const v = bt.dataset.v; if (v === 'gym' && !(S.sel && S.sel.k === 'site')) return; S.view = v; if (v !== 'gym' && S.sel && S.sel.k === 'site' && v === 'france') S.sel = null; render(true); });
+  const p = $('panel');
+  p.addEventListener('click', e => { const bt = e.target.closest('[data-a]'); if (!bt || bt.disabled) return; doAct(bt.dataset.a, bt.dataset.x); });
+  p.addEventListener('pointerdown', e => { if (e.target.matches('input[type=range]')) UI.hold = true; });
+  addEventListener('pointerup', () => { if (UI.hold) { UI.hold = false; Q.dirty = true; } });
+  p.addEventListener('input', e => {
+    const el = e.target, k = el.dataset.s; if (!k) return; const v = el.value;
+    if (k === 'paste') { UI.paste = v; return; }
+    if (k === 'price') { ACT.price(v); $('lprice').textContent = eur2(S.price); }
+    else if (k === 'comm') { ACT.comm(v); $('lcomm').textContent = v + ' %'; }
+    else if (k === 'dcomm') { UI.comm = +v; $('ldcomm').textContent = v + ' %'; }
+    else if (k === 'qty') { ACT.qty(curHub().city, v); $('lqty').textContent = v; }
+    else if (k === 'hPat') { ACT.hPat(v); $('lhpat').textContent = v + ' h/mois'; }
+    head();
+  });
+  p.addEventListener('change', e => {
+    const el = e.target;
+    if (el.tagName === 'TEXTAREA') return; // le texte collé est déjà dans UI.paste : ne pas redessiner sous le doigt
+    if (el.dataset.s === 'hub') UI.hub = +el.value;
+    if (el.id === 'file' && el.files && el.files[0]) { el.files[0].text().then(decZ).then(o => { S = o; SC.id = null; UI.code = ''; UI.paste = null; toast('Partie chargée : ' + fmtDL(S.day) + '.'); render(true); }, () => { toast('Fichier illisible.', true); render(true); }); return; }
+    UI.hold = false; el.blur(); render(true);
+  });
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S);
+  render(true);
+  if (location.hash === '#autotest') {
+    const r = selfTest(); $('autotest').textContent = JSON.stringify(r); $('autotest').hidden = false; document.title = r.errors.length ? 'FAIL' : 'OK';
+  } else if (S.intro) intro();
+  requestAnimationFrame(t => { lastT = t; frame(t); });
+}
+// ----- Joueurs automatiques pour l'équilibrage (passif, naïf, malin) -----
+function potential(s) { const T = TYPES[s.type]; return T.r ? passages(s, null, 3) * T.r * Math.pow(P.price / S.price, 1.3) * (0.6 + 0.8 * Math.max(S.rep, 60) / 100) * 1.3 : 0; }
+const FARM_OF = {bdx: 'f2', tls: 'f2', par: 'f7', lyo: 'f6', mar: 'f9', nts: 'f5', lil: 'f7', str: 'f10', mtp: 'f9', nic: 'f9', ren: 'f5', gre: 'f6'};
+function botDay(d, skip) {
+  if (d === 0) { ACT.price(3.0); ACT.hPat(100); ACT.pret(15000); ACT.honneur(); ACT.dem('ct'); ACT.dem('avocat'); }
+  if (d === 20) ACT.ecal('bdx');
+  if (d === 60) ACT.dem('visu');
+  if (S.done.ct && S.hubs.some(h => h.days[2])) for (const h of S.hubs) { h.days = [1, 0, 0, 1, 0, 0, 0]; h.dd = [1, 0, 0, 1, 0, 0, 0]; }
+  for (const h of S.hubs) {
+    const act = actives(h.city);
+    if (d % 7 === 2 && act.length >= 3) ACT.prospect(h.city);
+    if (d % 3 === 0) {
+      const c = S.sites.filter(s => s.city === h.city && s.st === 'libre' && !skip.has(s.id)).sort((a, z) => potential(z) - potential(a))[0];
+      if (c) {
+        const p = potential(c), pl = TYPES[c.type].place;
+        const fr = p >= 6.5 ? (S.frigos > 0 || S.cash > 22000 ? 'achat' : 'loc') : pl && p >= 2.5 ? 'place' : p >= 5 ? 'loc' : null;
+        if (!fr) skip.add(c.id); else if (S.cash > (fr === 'place' ? 500 : 4000)) ACT.demarcher(c.id, 15, fr);
+      }
+    }
+    if (d % 7 === 0) {
+      const potsW = act.reduce((t, s) => t + expDaily(s), 0) * 7;
+      const need = potsW * 2.1 * 1.15 + 60;
+      const hens = h.hens.reduce((t, x) => t + x.n * 0.85 * 7, 0);
+      if (h.hens.length < 3 && need - hens > 1400 && S.cash > P.poulPrix + P.poules * P.poulette + 3000) { if (h.sto === 'etagere') ACT.sto(h.city, 'armoire'); ACT.poulailler(h.city); }
+      const f = FARM_OF[h.city] || 'f1';
+      if (!isMain(h) && S.done.agr === true && h.model !== 'C') ACT.model(h.city, 'C');
+      for (const c of S.contracts.filter(x => x.hub === h.city && (x.farm !== f || h.model === 'C'))) ACT.contract(c.farm, h.city, 0);
+      if (h.model !== 'C') ACT.contract(f, h.city, Math.max(0, Math.ceil((need - hens) / 120) * 120));
+      const perTour = potsW / (h.dd.reduce((a, x) => a + x, 0) || 1);
+      if (perTour > 170 && h.veh !== 'vanLoc') ACT.veh(h.city, 'vanLoc');
+      else if (perTour > 55 && h.veh === 'glaciere') ACT.veh(h.city, 'coffre');
+      if (usedOf(h) > capOf(h) * 0.8) ACT.sto(h.city, h.sto === 'etagere' ? 'armoire' : 'chambre');
+      if (!h.ecal && h.model !== 'C' && S.cash > 7000) ACT.ecal(h.city);
+      for (const s of act) if (s.type !== 'ent' && s.fr === 'loc' && s.prev && s.prev.sold < 100 && (S.day - (s.since || 0)) > 75) { ACT.retirer(s.id); skip.add(s.id); }
+      for (const s of act) if (s.fr === 'loc' && s.prev && s.prev.sold > 150 && S.cash > 14000) ACT.racheter(s.id);
+    }
+  }
+  if (S.statut === 'micro' && S.hist.length && S.hist[S.hist.length - 1].ca > 2000 && S.cash > 3000) ACT.dem('sasu');
+  if (!S.done.ct && S.cash > 9000 && S.hist.length >= 2) ACT.dem('ct');
+  const last2 = S.hist.slice(-2), ok2 = last2.length === 2 && last2.every(x => x.res > 0);
+  const next = ['tls', 'nts', 'lyo', 'par'].find(c => !hubOf(c));
+  const lastHub = S.hubs[S.hubs.length - 1];
+  if (next && ok2 && actives(lastHub.city).length >= 9 && S.cash > (globalThis.BOT_ANT || 15000)) { ACT.antenne(next); if (hubOf(next) && S.done.agr !== true) ACT.ecal(next); }
+  if (!S.done.agr && S.agrAt == null && S.hist.length >= 12 && S.hist.slice(-12).reduce((t, x) => t + x.res, 0) > 12000) {
+    const lack = 56000 - S.cash; if (lack > 0) ACT.pret(Math.ceil(lack / 1000) * 1000);
+    if (S.cash > 55000) ACT.dem('agr');
+  }
+  for (const o of S.orders.filter(o => o.st === 'offre')) if ((o.kind !== 'cantine' && o.kind !== 'gros') || S.hubs[0].hens.length) ACT.accept(o.id);
+}
+function botNaive(d) {
+  if (d % 6 === 0) { const c = S.sites.find(s => s.city === 'bdx' && s.st === 'libre'); if (c) ACT.demarcher(c.id, 15, 'loc'); }
+  if (d % 7 === 0) { const need = actives('bdx').reduce((t, s) => t + expDaily(s), 0) * 7 * 2.1 * 1.2 + 100; ACT.contract('f1', 'bdx', Math.ceil(need / 120) * 120); }
+}
+function smartTest(seed, level, days) {
+  const keep = S, skip = new Set();
+  S = newGame(true, seed); SC.id = null; level = level || 'malin'; days = days || 730;
+  for (let d = 0; d < days && !S.over; d++) {
+    if (level === 'malin') botDay(d, skip); else if (level === 'naif') botNaive(d);
+    simDay();
+  }
+  const r = {niveau: level, graine: seed, jours: S.day, faillite: S.over, treso: Math.round(S.cash), dettes: Math.round(S.loans.reduce((t, L) => t + L.left, 0)),
+    frigos: actives().length, salles: actives().filter(s => s.type !== 'ent').length, villes: S.hubs.length, res: S.hist.map(x => Math.round(x.res)), objectifs: Object.keys(S.ach).length};
+  S = keep; SC.id = null;
+  return r;
+}
+function selfTest() {
+  const out = {errors: [], checks: {}}, t0 = Date.now(), keep = S;
+  const tabs = ['bureau', 'ventes', 'prod', 'appro', 'logi', 'cmd', 'fin', 'dem', 'partie'];
+  try {
+    S = newGame(true, 4242); SC.id = null; S.noOver = true;
+    for (let d = 0; d < 730; d++) {
+      if (d === 1) { ACT.price(2.9); ACT.dem('visu'); ACT.dem('inpi'); ACT.dem('avocat'); }
+      if (d % 9 === 0) { const s = S.sites.find(x => hubOf(x.city) && x.st === 'libre'); if (s) ACT.demarcher(s.id, 18, TYPES[s.type].place && d % 2 ? 'place' : 'loc'); }
+      if (d === 20) ACT.contract('f2', 'bdx', 360);
+      if (d === 60) ACT.ecal('bdx');
+      if (d === 90) ACT.pret(10000);
+      if (d === 95) ACT.honneur();
+      if (d === 120) ACT.poulailler('bdx');
+      if (d === 150) ACT.veh('bdx', 'vanLoc');
+      if (d === 160) ACT.sto('bdx', 'chambre');
+      if (d === 200) { ACT.antenne('tls'); ACT.contract('f3', 'tls', 240); }
+      if (d === 210) { ACT.model('tls', 'B'); ACT.negQ('tls', 300); }
+      if (d === 260) ACT.dem('ct');
+      if (d === 300) { ACT.pret(20000); ACT.dem('agr'); }
+      if (d === 400) { const s = actives()[0]; if (s) { ACT.degust(s.id); ACT.express(s.id); ACT.racheter(s.id); } }
+      if (d === 500) ACT.dem('sasu');
+      for (const o of S.orders.filter(o => o.st === 'offre')) ACT.accept(o.id);
+      simDay();
+      if (!isFinite(S.cash)) throw new Error('trésorerie NaN, jour ' + d);
+      for (const k in S.m) if (!isFinite(S.m[k])) throw new Error('S.m.' + k + ' NaN, jour ' + d);
+      for (const s of S.sites) { if (s.stock.some(l => !(l.q > 0))) throw new Error('lot de frigo invalide, jour ' + d); if (!(s.sat >= 0 && s.sat <= 100)) throw new Error('satisfaction hors bornes, jour ' + d); }
+      for (const h of S.hubs) for (const arr of [h.shell, h.neg, h.pots]) if (arr.some(l => !(l.q > 0))) throw new Error('lot de labo invalide, jour ' + d);
+      if (!(S.rep >= 0 && S.rep <= 100)) throw new Error('réputation hors bornes, jour ' + d);
+      if (d % 30 === 0) {
+        for (const t of tabs) { UI.tab = t; S.sel = null; panelHTML(); }
+        for (const s of S.sites.slice(0, 60)) { S.sel = {k: 'site', id: s.id}; panelHTML(); }
+        for (const f of ['f1', 'f4']) { S.sel = {k: 'farm', id: f}; panelHTML(); }
+        for (const c of ['bdx', 'lyo']) { S.sel = {k: 'city', id: c}; panelHTML(); }
+        S.sel = null;
+      }
+      if (X && d % 20 === 0) {
+        for (const v of ['france', 'city', 'gym']) for (const s of S.sites.filter(x => x.city === 'bdx').slice(0, 6)) { S.view = v; S.city = 'bdx'; S.sel = {k: 'site', id: s.id}; SC.id = null; draw(d); sceneTick(s, 0.7); sceneTick(s, 3.5); sceneTick(s, 3.5); draw(d + 0.5); }
+      }
+    }
+    out.checks = {jours: S.day, treso: Math.round(S.cash), vendus: S.st.sold, jetes: S.st.exp, rates: S.st.lost, frigos: actives().length, villes: S.hubs.length, resultats: S.hist.map(h => Math.round(h.res)), rep: Math.round(S.rep), commandes: S.orders.length, objectifs: Object.keys(S.ach), faillite: S.over, agrement: S.done.agr, tva: S.tvaOn, statut: S.statut};
+    const enc1 = enc(S), back = dec(enc1); if (back.day !== S.day) throw new Error('sauvegarde/chargement incohérents');
+  } catch (e) { out.errors.push(String(e && e.stack || e)); }
+  S = keep; SC.id = null;
+  try { out.joueurs = [11, 22, 33].map(g => smartTest(g, 'malin')).concat([smartTest(11, 'naif'), smartTest(11, 'passif')]); } catch (e) { out.errors.push('stratégie : ' + String(e && e.stack || e)); }
+  out.ms = Date.now() - t0;
+  return out;
+}
+globalThis.CF = {selfTest, smartTest, newGame, get S() { return S; }};
+if (typeof document !== 'undefined') {
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(boot); else boot(hot ? hot.data : null);
+}
+}
+</script>
+</body>
+</html>
